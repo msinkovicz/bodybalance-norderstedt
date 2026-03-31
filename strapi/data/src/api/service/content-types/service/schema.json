@@ -1,0 +1,52 @@
+{
+  "kind": "collectionType",
+  "collectionName": "services",
+  "info": {
+    "singularName": "service",
+    "pluralName": "services",
+    "displayName": "Service"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Service_Title": {
+      "type": "string"
+    },
+    "Service_Short_Teaser": {
+      "type": "text"
+    },
+    "Service_Description": {
+      "type": "blocks"
+    },
+    "Service_Picture": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "Service_Slug": {
+      "type": "uid",
+      "targetField": "Service_Title"
+    },
+    "Service_Order": {
+      "type": "integer"
+    },
+    "instructor": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::team.team",
+      "inversedBy": "services"
+    },
+    "Seo": {
+      "type": "component",
+      "component": "seo.seo",
+      "repeatable": true
+    }
+  }
+}

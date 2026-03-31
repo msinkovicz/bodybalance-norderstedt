@@ -1,0 +1,20 @@
+# --- Backend (Strapi) ---
+strapi/data/node_modules/
+strapi/data/.tmp/
+strapi/data/.cache/
+strapi/data/build/
+strapi/data/public/uploads/
+strapi/data/.env
+# Falls die DB-Files mit im Ordner liegen:
+strapi/database/
+
+# --- Frontend ---
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*
+
+# --- Allgemeines ---
+.DS_Store
+*.log
+docker-compose.override.yml

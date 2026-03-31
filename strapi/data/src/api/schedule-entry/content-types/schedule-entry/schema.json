@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "schedule_entries",
+  "info": {
+    "singularName": "schedule-entry",
+    "pluralName": "schedule-entries",
+    "displayName": "Schedule_Entry"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Day": {
+      "type": "enumeration",
+      "enum": [
+        "Montag",
+        "Dienstag",
+        "Mittwoch",
+        "Donnerstag",
+        "Freitag",
+        "Samstag",
+        "Sonntag"
+      ]
+    },
+    "Time_Start": {
+      "type": "time"
+    },
+    "Time_End": {
+      "type": "time"
+    },
+    "Service": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::service.service"
+    },
+    "Audience": {
+      "type": "string"
+    },
+    "Teacher": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::team.team"
+    }
+  }
+}

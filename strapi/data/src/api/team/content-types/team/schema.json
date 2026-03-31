@@ -1,0 +1,58 @@
+{
+  "kind": "collectionType",
+  "collectionName": "teams",
+  "info": {
+    "singularName": "team",
+    "pluralName": "teams",
+    "displayName": "Team"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Team_Name": {
+      "type": "string"
+    },
+    "Team_Description": {
+      "type": "blocks"
+    },
+    "Team_Picture": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "Team_Order": {
+      "type": "integer"
+    },
+    "Team_Telefon": {
+      "type": "string"
+    },
+    "Team_Email": {
+      "type": "string"
+    },
+    "Team_Website": {
+      "type": "string"
+    },
+    "services": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::service.service",
+      "mappedBy": "instructor"
+    },
+    "Seo": {
+      "type": "component",
+      "component": "seo.seo",
+      "repeatable": true
+    },
+    "Team_Slug": {
+      "type": "uid",
+      "targetField": "Team_Name"
+    }
+  }
+}

@@ -1,0 +1,559 @@
+:root {
+  /* Farben */
+  --primary-color: #6E1D8B;
+  --background-color: #F8F9FA;
+  --text-color: #2D3142;
+  --accent-color: #FF8E72;
+  --card-bg: #FFFFFF;
+
+  --hero-gradient-top: #6E1D8B;
+  --hero-gradient-bottom: #0e3560;
+  
+  /* Abstände */
+  --spacing-s: 8px;
+  --spacing-m: 16px;
+  --spacing-l: 32px;
+  --spacing-xl: 64px;
+  --radius-md: 12px;
+
+  /* Schriftarten */
+  --font-main: 'Maven Pro', sans-serif;
+}
+
+/* --- BASIS-SETUP --- */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden; /* Verhindert seitliches Scrollen auf allen Ebenen */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: var(--font-main);
+  line-height: 1.6;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-m);
+}
+
+/* --- HEADER & NAVIGATION --- */
+.main-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background-color: var(--background-color);
+  transition: all 0.3s ease;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+}
+
+.header-scrolled {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  height: 65px;
+}
+
+.header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 var(--spacing-m);
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.nav-links {
+  position: fixed;
+  top: 0;
+  right: -100%; 
+  width: 300px;
+  height: 100vh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  transition: right 0.4s cubic-bezier(0.77,0.2,0.05,1.0);
+  box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+  z-index: 1500;
+}
+
+.nav-links.nav-open {
+  right: 0;
+}
+
+.nav-links a {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a !important;
+  text-decoration: none;
+}
+
+/* --- BURGER MENU --- */
+.burger-menu {
+  z-index: 2000;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.burger-menu span {
+  display: block;
+  width: 28px;
+  height: 3px;
+  background-color: #1a1a1a;
+  margin: 3px 0;
+  transition: all 0.3s ease-in-out;
+  border-radius: 2px;
+}
+
+.burger-menu.open span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.burger-menu.open span:nth-child(2) { opacity: 0; transform: translateX(10px); }
+.burger-menu.open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+/* --- LONG-PAGE SECTIONS (ANGEBOTE & TEAM) --- */
+.service-section-container, .team-section-container {
+  scroll-margin-top: 120px; /* Dieser Wert sorgt dafür, dass die Sektion unter dem Header stoppt */
+  width: 100%;
+  margin-bottom: 120px;
+  clear: both;
+}
+
+.service-section-container::after, .team-section-container::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.full-width-title {
+  font-size: 3rem;
+  color: var(--primary-color);
+  margin-bottom: 40px;
+  width: 100%;
+  display: block;
+  clear: both;
+  scroll-margin-top: 120px;
+}
+
+.full-width-title::after {
+  content: "";
+  display: block;
+  width: 80px;
+  height: 5px;
+  background-color: var(--accent-color);
+  margin-top: 15px;
+  border-radius: 2px;
+}
+
+.service-image {
+  float: right;
+  width: 45%;
+  max-width: 500px;
+  margin-left: 40px;
+  margin-bottom: 20px;
+  border-radius: 30px;
+  overflow: hidden;    /* WICHTIG: Schneidet das Bild an den Ecken ab */
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  aspect-ratio: 1 / 1; /* Reserviert das 4:3 Format vorab */
+  background-color: #f0f0f0;
+}
+
+/* Verhindert, dass das Bild während des Ladens springt */
+.service-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Zick-Zack Logik */
+.service-section-container:nth-child(even) .service-image,
+.team-section-container:nth-of-type(even) .service-image {
+  float: left;
+  margin-right: 40px;
+  margin-left: 0;
+}
+
+/* --- KURSPLAN (TABS) --- */
+.schedule-tabs-container {
+  margin-top: 40px;
+}
+
+.days-nav {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid rgba(110, 29, 139, 0.1);
+  margin-bottom: 20px;
+}
+
+.day-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 10px 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-color);
+  cursor: pointer;
+  text-align: center;
+  border-bottom: 3px solid transparent;
+}
+
+.day-tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--accent-color);
+}
+
+.schedule-row {
+display: flex;
+  padding: 15px 20px;
+  background: white;
+  margin-bottom: 12px;
+  border-radius: 20px; /* Weicherer Radius passend zu den Bildern */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden; /* Sicherheitshalber */
+}
+
+.schedule-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  background-color: #ffffff;
+}
+
+.schedule-time {
+  min-width: 120px;
+  font-weight: bold;
+  color: var(--accent-color);
+}
+
+.schedule-course-name a {
+  text-decoration: none;
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+.schedule-instructor {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.schedule-instructor a {
+  color: var(--text-color);
+  text-decoration: underline;
+}
+
+/* --- INSTRUCTOR BOX (UNTER TEXT) --- */
+.instructor-list {
+  clear: both;
+  margin-top: 30px;
+  padding: 20px;
+  background-color: rgba(110, 29, 139, 0.05);
+  border-radius: var(--radius-md);
+}
+
+.schedule-audience {
+  display: inline-block;
+  background-color: rgba(110, 29, 139, 0.05);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: var(--primary-color);
+  margin-bottom: 8px
+}
+
+/* --- MOBILE OPTIMIERUNG --- */
+@media (max-width: 768px) {
+  .service-image, 
+  .service-section-container .service-image,
+  .team-section-container .service-image {
+    width: 100% !important;
+    max-width: 100% !important;
+    float: none !important;
+    margin: 0 0 25px 0 !important;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .full-width-title {
+    font-size: 2rem;
+    text-align: center;
+  }
+
+  .full-width-title::after {
+    margin: 15px auto 0;
+  }
+
+  .days-nav {
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+
+  .day-tab {
+    flex: none;
+    padding: 10px 15px;
+  }
+
+  .schedule-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .schedule-time {
+    min-width: unset;
+  }
+
+  .cta-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* --- MISC --- */
+.cta-container { display: flex; justify-content: center; margin: 40px 0; }
+.cta-button {
+  display: flex; align-items: center; gap: 12px; padding: 18px 35px;
+  background-color: var(--primary-color); color: white;
+  text-decoration: none; border-radius: 50px; font-weight: 700;
+}
+.hero-gradient-bg {
+  background: linear-gradient(180deg, rgba(110, 29, 139, 0.1) 0%, rgba(255, 255, 255, 1) 100%);
+  width: 100%;
+}
+
+.strapi-blocks-wrapper h2.content-heading-2 {
+  font-family: var(--font-main);
+  color: var(--primary-color);
+  font-size: 1.8rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.strapi-blocks-wrapper h3.content-heading-3 {
+  color: var(--accent-color);
+  font-size: 1.4rem;
+  margin-top: 1.5rem;
+}
+
+.strapi-blocks-wrapper p.content-p {
+  margin-bottom: 1.2rem;
+  line-height: 1.7;
+}
+
+.service-description h2 {
+  font-size: 1.5rem;
+  margin-top: 20px;
+  color: var(--primary-color);
+}
+
+.service-description p {
+  margin-bottom: 15px;
+}
+
+.description-placeholder {
+  font-style: italic;
+  opacity: 0.6;
+}
+
+/* Styling für externe Links im Rich Text */
+.strapi-blocks-wrapper a[target="_blank"]::after {
+  content: " ↗";
+  font-size: 0.8em;
+  display: inline-block;
+  margin-left: 3px;
+  vertical-align: super;
+  text-decoration: none;
+}
+
+.strapi-blocks-wrapper a {
+  color: var(--primary-color);
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.strapi-blocks-wrapper a:hover {
+  color: var(--accent-color);
+}
+
+/* Styling für den Link-Text der Helferfunktion */
+.external-link-arrow {
+  color: var(--text-color); /* Startfarbe (oder var(--primary-color), falls gewünscht) */
+  text-decoration: underline;
+  transition: color 0.3s ease, transform 0.3s ease;
+  display: inline-block; /* Wichtig für die kleine Bewegung */
+}
+
+/* Hover-Effekt für Text UND Pfeil */
+.external-link-arrow:hover {
+  color: var(--accent-color) !important; /* Wechselt zur Korallen-Farbe */
+}
+
+/* Der Pfeil selbst */
+.external-link-arrow::after {
+  content: " ↗";
+  font-size: 0.85em;
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: super;
+  text-decoration: none;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+/* Pfeil-Animation beim Hover */
+.external-link-arrow:hover::after {
+  transform: translate(2px, -2px);
+  color: var(--accent-color);
+}
+
+.back-to-top {
+position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 54px;
+  height: 54px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 10px 25px rgba(110, 29, 139, 0.3);
+  z-index: 9999;
+  
+  /* Die Magie: Sanfter Übergang */
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  
+  /* Start-Zustand: Unsichtbar und klein */
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none; /* Klicks ignorieren, wenn unsichtbar */
+}
+
+/* Zustand, wenn der Button sichtbar sein soll */
+.back-to-top.show {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+background-color: var(--accent-color);
+  transform: scale(1.15) translateY(-5px);
+  box-shadow: 0 15px 30px rgba(255, 142, 114, 0.4);
+}
+
+/* Styling für den Zurück-Button auf Landingpages */
+.back-button-wrapper {
+  margin-top: 100px; /* Wichtig: Platz für den Header schaffen */
+  margin-bottom: 30px;
+  display: block;
+}
+
+.back-to-overview {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: var(--secondary-color, #f4f4f4); /* Nutzt deine Studio-Farbe */
+  color: #333;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: 500;
+  border: 1px solid #ddd;
+  transition: all 0.3s ease;
+}
+
+.back-to-overview:hover {
+  background-color: #e0e0e0;
+  transform: translateX(-5px);
+}
+
+.back-to-overview .arrow {
+  margin-right: 10px;
+}
+
+/* --- TWO CLICK MAP (DSGVO) --- */
+.map-container {
+  width: 100%;
+  height: 450px; /* Höhe der Karte, gerne anpassen */
+  border-radius: var(--radius-md, 12px);
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  position: relative;
+  background-color: #e9ecef; /* Leichter Grau-Ton als Karten-Ersatz */
+  /* Optional: Ein verschwommenes Hintergrundbild einer Karte */
+  /* background-image: url('/placeholder-map.jpg'); */
+  /* background-size: cover; */
+}
+
+.map-container.active {
+  background-color: transparent;
+}
+
+.map-privacy-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+  background-color: rgba(248, 249, 250, 0.85); /* Eure Background-Color leicht transparent */
+  backdrop-filter: blur(4px); /* Macht den Hintergrund schick unscharf */
+}
+
+/* --- TWO CLICK MAP (DSGVO) --- */
+.map-container {
+  width: 100%;
+  /* height: 450px; <-- Diese Zeile löschen */
+  aspect-ratio: 1 / 1; /* <-- NEU: Macht die Box immer exakt quadratisch */
+  border-radius: var(--radius-md, 12px);
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  position: relative;
+  background-color: #e9ecef;
+}

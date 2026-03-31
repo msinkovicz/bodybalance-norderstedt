@@ -1,0 +1,921 @@
+:root {
+  /* Farben: Ein Mix aus Salbei, warmem Sand und tiefem Schiefer */
+  --primary-color: #6E1D8B;    /* Ein sattes, spirituelles Lila - perfekt für die Marke */
+  --background-color: #F8F9FA; /* Ein sehr helles, fast weißes Grau - erinnert an Sand und bietet einen sanften Kontrast */
+  --text-color: #2D3142;       /* Ein dunkles Schiefergrau - für beste Lesbarkeit und einen modernen Look */
+  --accent-color: #FF8E72;     /* Ein warmer Korallen-Ton - ideal für Call-to-Actions und Highlights */
+  --card-bg: #FFFFFF;          /* Reinweiß für Karten, um Tiefe auf dem Sand-Hintergrund zu erzeugen */
+
+  --hero-gradient-top: #6E1D8B;    /* Das Lila ganz oben im Verlauf */
+  --hero-gradient-bottom: #0e3560; /* Das Blau in der Mitte/Unten */
+  --hero-gradient-end: #ffffff;   /* Der Übergang zur Seite (meist Weiß) */
+
+/* Farben für den Kursplan */
+  --schedule-border-light: #eeeeee;
+  --schedule-card-bg: #ffffff;
+  --schedule-accent: var(--hero-gradient-bottom); /* Nutzt dein Blau */
+  --schedule-text-time: #444444;
+  --schedule-text-muted: #777777;
+  --schedule-tab-bg: #f0f0f0;
+
+  /* Abstände: Ein großzügiges Spacing unterstützt die "Atmung" des Designs */
+  --spacing-s: 8px;
+  --spacing-m: 16px;
+  --spacing-l: 32px;
+  --spacing-xl: 64px;
+
+  --radius-md: 12px;
+
+  /* Schriftarten: Eine Mischung aus Eleganz und moderner Klarheit */
+  --font-main: 'Maven Pro', sans-serif; /* Hochgradig lesbar für alle Altersgruppen */
+  --font-heading: 'Playfair Display', serif; /* Für eine spirituelle, hochwertige Note in den Titeln */
+}
+
+html {
+  scroll-behavior: smooth; /* Sanftes Scrollen für ein angenehmes Nutzererlebnis */
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6; /* Wichtig für die Lesbarkeit der älteren Zielgruppe */
+  margin: 0;
+}
+
+h1, h2, h3, h4, .full-width-title {
+  font-family: var(--font-main);
+  font-weight: 700; /* Maven Pro sieht in Bold besonders gut aus */
+}
+
+img {
+  display: block;    /* Verhindert den "Buchstaben-Abstand" unten */
+  max-width: 100%;   /* Sorgt dafür, dass Bilder nie breiter als ihr Rahmen sind */
+  height: auto;      /* Behält das Seitenverhältnis bei */
+}
+
+.blog-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-l);
+  padding: var(--spacing-l);
+}
+
+/* Die Karte braucht 'position: relative', damit Effekte darin funktionieren */
+.blog-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  overflow: hidden; /* WICHTIG: Schneidet das Bild an den abgerundeten Ecken ab */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Der Hover-Effekt für die gesamte Karte */
+.blog-card:hover {
+  transform: translateY(-8px); /* Karte hebt sich leicht an */
+  box-shadow: 0 12px 25px rgba(0,0,0,0.15); /* Schatten wird tiefer */
+}
+
+/* Bild-Container: Verhindert, dass das Bild ausbricht */
+.card-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px; /* Feste Höhe für das Bild in der Karte */
+  overflow: hidden;
+}
+
+/* Effekt für das Bild selbst beim Hovern der Karte */
+.blog-card:hover .card-image {
+  transform: scale(1.05); /* Bild zoomt ganz leicht rein */
+}
+
+.card-image {
+  transition: transform 0.3s ease;
+}
+
+.card-content {
+  padding: var(--spacing-m);
+}
+
+.card-title {
+  margin: 0 0 var(--spacing-s) 0;
+  color: var(--primary-color);
+}
+
+.card-button {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: var(--spacing-m);
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-m); /* Kleiner Puffer für mobile Geräte */
+}
+
+/* 1. Der Header als Basis */
+.main-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background-color: white;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+
+/* 2. Die Navigation (Das ausfahrende Menü) */
+.nav-links {
+  position: fixed;
+  top: 0;
+  right: -100%; 
+  width: 300px;
+  height: 100vh;
+  background-color: #ffffff; /* Weißer Hintergrund */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  transition: right 0.4s cubic-bezier(0.77,0.2,0.05,1.0);
+  box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+  z-index: 1500; /* Höher als der Header, niedriger als der Burger */
+}
+
+/* 3. Der Burger-Button (MUSS am höchsten sein) */
+.burger-menu {
+  position: relative; 
+  z-index: 2000;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  
+  /* Verhindert, dass der Button selbst irgendetwas abschneidet */
+  overflow: visible; 
+}
+
+.burger-menu span {
+  display: block;
+  width: 28px; /* Etwas breiter für eine bessere Optik */
+  height: 3px;
+  background-color: #1a1a1a;
+  margin: 3px 0; /* Etwas engerer Abstand für ein schöneres X */
+  transition: all 0.3s ease-in-out;
+  border-radius: 2px;
+  transform-origin: center; /* WICHTIG: Drehung um die eigene Mitte */
+}
+
+.header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  position: relative; /* Damit der Burger-Button absolut positioniert werden kann */
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--primary-color);
+}
+
+.main-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background-color: var(--background-color);
+  transition: all 0.3s ease;    /* Sanfter Übergang */
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+}
+
+/* Diese Klasse wird automatisch durch JavaScript hinzugefügt */
+.header-scrolled {
+  background-color: var(--background-color); /* Normaler Hintergrund beim Scrollen */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); /* Der Schatten erscheint */
+  /* mit diesem code würde die Navigationsleiste weiß beim Scrollen:
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); 
+  */
+  height: 65px; /* Der Header wird beim Scrollen etwas schmaler */
+}
+
+
+/* Die X-Animation: Wir nutzen 'rotate' und 'translate' kombiniert */
+.burger-menu.open span:nth-child(1) {
+  transform: translateY(9px) rotate(45deg);
+}
+
+.burger-menu.open span:nth-child(2) {
+  opacity: 0;
+  transform: translateX(10px); /* Schiebt den mittleren Strich elegant raus */
+}
+
+.burger-menu.open span:nth-child(3) {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+
+
+/* Wenn das Menü offen ist, schieben wir es auf Position 0 */
+.nav-links.nav-open {
+  right: 0;
+}
+
+/* Styling der Links im Menü */
+.nav-links a {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a !important; /* Hartes Schwarz, um 'weiß auf weiß' zu vermeiden */
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--primary-color);
+}
+
+
+/* --- SERVICE LONG-PAGE LAYOUT --- */
+
+/* 1. Der äußere Rahmen für jeden Eintrag (Kurs oder Team) */
+.service-section-container {
+  width: 100%;
+  margin-bottom: 120px;
+  display: block;
+  clear: both; /* Verhindert, dass Einträge sich mischen */
+}
+
+/* 2. Die Überschrift muss IMMER die ganze Breite nehmen und alles davor "wegräumen" */
+.full-width-title {
+  font-size: 3rem; /* Schön groß für Team-Namen */
+  color: var(--primary-color);
+  margin-bottom: 40px;
+  width: 100%;
+  display: block;
+  clear: both; /* Wichtig für den Umfluss-Schutz */
+  position: relative;
+  padding-bottom: 15px;
+  scroll-margin-top: 140px
+}
+
+/* Der Akzentstrich unter dem Namen */
+.full-width-title::after {
+  content: "";
+  display: block;
+  width: 80px;
+  height: 5px;
+  background-color: var(--accent-color); /* Hier kommt dein Korallen-Ton zum Einsatz */
+  margin-top: 15px;
+  border-radius: 2px;
+}
+
+/* 3. Der Container für Bild und Text */
+.service-content-split {
+  display: block; /* Zwingend: Kein Flexbox hier! */
+  width: 100%;
+}
+
+/* 4. Das Bild-Styling mit Float */
+.service-image {
+  float: right; /* Standard: Bild rechts */
+  width: 45%;
+  max-width: 500px;
+  margin-left: 40px;
+  margin-bottom: 20px;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+/* 5. Zick-Zack-Logik: Jedes zweite Bild nach links */
+/* Wichtig: Wir zielen auf den Container ab und steuern das Bild darin */
+.service-section-container:nth-child(even) .service-image {
+  float: left;
+  margin-right: 40px;
+  margin-left: 0;
+}
+
+/* 6. Der "Clearfix": Zwingt den Container, das Bild komplett zu umschließen */
+.service-section-container::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Mobile Optimierung */
+@media (max-width: 768px) {
+  
+  /* Bild-Umfluss stoppen und Stapeln */
+  .team-section-container .service-image,
+  .service-section-container .service-image {
+    width: 100% !important;
+    float: none !important;
+    margin: 0 0 25px 0 !important;
+    max-width: none;
+    border-radius: 20px; /* Etwas kleinere Rundung auf Mobile wirkt oft stimmiger */
+  }
+
+  /* Überschriften zentrieren und anpassen */
+  .full-width-title {
+    font-size: 2.2rem;
+    text-align: center;
+  }
+
+  .full-width-title::after {
+    margin: 15px auto 0; /* Akzentstrich zentrieren */
+  }
+
+  /* Text-Abstände korrigieren */
+  .service-text {
+    padding: 0 10px;
+    text-align: left; /* Text bleibt linksbündig für bessere Lesbarkeit */
+  }
+}
+
+/* Spezielle Anpassung für Team-Bilder, falls gewünscht */
+/* Container für jeden Teameintrag */
+.team-section-container {
+  width: 100%;
+  margin-bottom: 120px;
+  display: block;
+  clear: both;
+}
+
+/* Clearfix: Zwingt den Container, das gefloatete Bild zu umschließen */
+.team-section-container::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Standard: Bild rechts */
+.team-section-container .service-image {
+  float: right;
+  width: 40%;
+  max-width: 450px;
+  margin-left: 40px;
+  margin-bottom: 20px;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+/* Zick-Zack: Jedes zweite Team-Mitglied Bild nach links */
+.team-section-container:nth-of-type(even) .service-image 
+.service-section-container:nth-of-type(even) .service-image{
+  float: left;
+  margin-right: 40px;
+  margin-left: 0;
+}
+
+/* Das Bild innerhalb des Containers */
+.team-section-container .service-image img {
+  width: 100%;
+  height: auto; /* Zwingt das Bild, seine Proportionen zu behalten */
+  display: block; /* Entfernt den weißen Streifen unten */
+}
+/* Verhindert, dass der Titel neben das Bild des Vorgängers rutscht */
+/* .full-width-title {
+  clear: both;
+  display: block;
+  width: 100%;
+} */
+
+
+.instructor-list {
+  clear: both;
+  margin-top: 30px;
+  padding: 20px;
+  background-color: rgba(110, 29, 139, 0.05); /* Zartes Lila passend zum Brand */
+  border-radius: var(--radius-md);
+}
+
+.instructor-list h4 {
+  margin: 0 0 10px 0;
+  font-size: 1rem;
+  color: var(--primary-color);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.instructor-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.instructor-link {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--text-color);
+  font-weight: 600;
+  transition: all 0.3s ease;
+  padding: 5px 0;
+}
+
+.instructor-link:hover {
+  color: var(--accent-color);
+  transform: translateX(5px);
+}
+
+.instructor-link .arrow {
+  color: var(--accent-color);
+  font-weight: bold;
+}
+
+.contact-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  margin-bottom: 100px;
+}
+
+.info-block {
+  margin-bottom: 40px;
+}
+
+.info-block h3 {
+  color: var(--primary-color);
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.cta-link {
+/* Übernimmt die Schriftwerte vom Elternelement (dem <p> Tag) */
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  line-height: inherit;
+  
+  text-decoration: none; /* Entfernt den Unterstrich */
+  display: inline-block;
+  transition: color 0.3s ease;
+}
+
+.cta-link:hover {
+  color: var(--accent-color);
+  text-decoration: underline;
+}
+
+.address-box {
+  background-color: var(--card-bg);
+  padding: 30px;
+  border-radius: var(--radius-md);
+  margin-bottom: 30px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+/* Karten-Styling: Maya wollte, dass sie zum Look passt */
+.map-container iframe {
+  /* grayscale macht die Karte dezenter, passend zum Salbei-Look */
+  filter: grayscale(0.3) sepia(0.2); 
+}
+
+@media (max-width: 768px) {
+  .contact-split {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* Hilfsklasse für schmalere Textinhalte (bessere Lesbarkeit) */
+.narrow-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.legal-content {
+  line-height: 1.8;
+  color: var(--text-color);
+}
+
+.legal-content h2 {
+  margin: 30px 0 15px;
+  color: var(--primary-color);
+}
+
+.legal-content p {
+  margin-bottom: 1.5rem;
+}
+
+.footer-link {
+  text-decoration: none;
+  color: var(--text-color);
+  font-size: 0.9rem;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+
+.footer-link:hover {
+  opacity: 1;
+  color: var(--accent-color);
+}
+
+
+.hero-gradient-bg {
+  /* Verlauf von Lila (oben) zu Blau (unten) */
+  /* Ersetze die Hex-Codes gerne durch die genauen Werte deines Brand-Experten */
+  background: linear-gradient(
+    180deg, 
+    rgba(150, 100, 200, 0.2) 0%,   /* Sanftes Lila oben */
+    rgba(100, 150, 250, 0.2) 70%,  /* Sanftes Blau in der Mitte/Unten */
+    rgba(255, 255, 255, 1) 100%    /* Auslaufend in reines Weiß */
+  );
+  
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.footer-gradient-bar {
+  height: 8px; /* Die Dicke des Streifens - kannst du nach Belieben anpassen */
+  width: 100%;
+  /* Verlauf von der oberen Hero-Farbe zur unteren Hero-Farbe */
+  background: linear-gradient(90deg, 
+    var(--hero-gradient-top) 0%, 
+    var(--hero-gradient-bottom) 100%
+  );
+  border: none;
+}
+
+
+/* Desktop: 7 Spalten Grid */
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 15px;
+  margin-top: 40px;
+}
+
+.day-name {
+  text-align: center;
+  font-size: 1.1rem;
+  color: var(--hero-gradient-top);
+  margin-bottom: 20px;
+}
+
+.schedule-card {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-left: 4px solid var(--hero-gradient-bottom);
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+}
+
+.schedule-card .time { font-weight: bold; margin-bottom: 4px; }
+.schedule-card .service-link { 
+  text-decoration: none; 
+  color: var(--primary-color); 
+  font-weight: 600;
+}
+.schedule-card .teacher { font-size: 0.8rem; opacity: 0.7; margin-top: 4px; }
+
+.schedule-row:hover {
+  background-color: rgba(110, 29, 139, 0.02);
+  border-left-color: var(--primary-color);
+}
+
+/* Mobile: Tab-View & Umstellung auf 1 Spalte */
+.mobile-tabs { display: none; }
+
+@media (max-width: 1024px) {
+  .schedule-grid { grid-template-columns: 1fr; }
+  
+  .mobile-tabs {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .mobile-tabs button {
+    flex: 1;
+    padding: 10px 5px;
+    border: none;
+    background: #eee;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--font-main);
+  }
+
+  .mobile-tabs button.active {
+    background: var(--hero-gradient-top);
+    color: white;
+  }
+
+  .mobile-hide { display: none; }
+  .mobile-show { display: block; }
+  
+  .day-name { display: none; } /* Tag steht schon auf dem Button */
+}
+
+.teacher {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #666;
+  margin-top: 5px;
+}
+
+.service-link {
+  color: var(--hero-gradient-top);
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 5px;
+}
+
+.service-link:hover {
+  text-decoration: underline;
+}
+
+
+.rich-text-link {
+  color: var(--hero-gradient-top);
+  text-decoration: underline;
+  transition: opacity 0.2s;
+}
+
+.rich-text-link:hover {
+  opacity: 0.8;
+}
+
+/* Optional: Ein kleines Icon für alle externen Links */
+.rich-text-link[target="_blank"]::after {
+  content: ' ↗';
+  font-size: 0.8em;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.team-contact-info {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid var(--schedule-border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+}
+
+.contact-item strong {
+  color: var(--primary-color);
+  min-width: 80px; /* Sorgt dafür, dass die Links sauber untereinander stehen */
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.contact-item a {
+  color: var(--text-color);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.contact-item a:hover {
+  color: var(--accent-color);
+  text-decoration: underline;
+}
+
+.back-to-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 2000;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.back-to-top:hover {
+  background-color: var(--accent-color);
+  transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+  .back-to-top {
+    bottom: 20px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.cta-container {
+  display: flex;
+  justify-content: center;
+  margin: 40px 0;
+}
+
+.cta-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 35px;
+  background-color: var(--primary-color);
+  color: white;
+  text-decoration: none;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border-radius: 50px; /* Voll abgerundet für einen modernen Look */
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 10px 20px rgba(110, 29, 139, 0.2);
+}
+
+.cta-button .icon {
+  font-size: 1.4rem;
+}
+
+.cta-button:hover {
+  background-color: var(--accent-color);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 15px 30px rgba(255, 142, 114, 0.3);
+  color: white;
+}
+
+/* Mobile Anpassung */
+@media (max-width: 768px) {
+  .cta-button {
+    width: 100%;
+    justify-content: center;
+    padding: 15px 25px;
+    font-size: 1.1rem;
+  }
+}
+
+/* Container für das Grid */
+.wochenplan-grid {
+  display: grid;
+  /* 7 absolut gleichmäßige Spalten erzwingen */
+  grid-template-columns: repeat(7, 1fr); 
+  gap: 15px;
+  width: 100%;
+  margin-top: 30px;
+  align-items: start;
+}
+
+.tag-spalte {
+  background-color: rgba(110, 29, 139, 0.03);
+  border-radius: 12px;
+  padding: 10px;
+  /* Verhindert, dass eine Spalte "ausbricht" */
+  min-width: 0; 
+  border: 1px solid rgba(110, 29, 139, 0.1);
+}
+
+.tag-header {
+  text-align: center;
+  font-size: 1rem;
+  color: var(--primary-color);
+  border-bottom: 2px solid var(--accent-color);
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.kurs-card {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+  border-left: 3px solid var(--accent-color);
+}
+
+.kurs-zeit {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: var(--accent-color);
+}
+
+.kurs-titel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 5px 0;
+  line-height: 1.3;
+}
+
+.kurs-instructor {
+  font-size: 0.75rem;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* Responsive: Auf Tablets 3-4 Spalten, auf Mobile 1 Spalte */
+@media (max-width: 1200px) {
+  .wochenplan-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .wochenplan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Container für die Navigation, damit nichts abgeschnitten wird */
+.days-nav {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid rgba(110, 29, 139, 0.1);
+  margin-bottom: 20px;
+}
+
+.day-tab {
+  flex: 1; /* Verteilt alle 7 Tage exakt gleichmäßig */
+  background: none;
+  border: none;
+  padding: 10px 5px; /* Schmaleres Padding für PC */
+  font-size: 0.95rem; /* Etwas kleinere Schrift für die Navigation */
+  font-weight: 600;
+  color: var(--text-color);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  border-bottom: 3px solid transparent;
+}
+
+.day-tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--accent-color);
+}
+
+.day-tab:hover {
+  color: var(--accent-color);
+}
+
+/* Die Kurs-Reihen ohne Button */
+.schedule-row {
+  display: flex;
+  padding: 15px 20px;
+  background: white;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  align-items: center;
+}
+
+.schedule-time {
+  min-width: 120px;
+  font-weight: bold;
+  color: var(--accent-color);
+}
+
+/* Mobile Fix für die Tabs */
+@media (max-width: 768px) {
+  .days-nav {
+    overflow-x: auto;
+  }
+  .day-tab {
+    padding: 10px 15px;
+    flex: none; /* Auf Mobile dürfen sie wieder ihre natürliche Breite haben */
+  }
+}
