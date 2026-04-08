@@ -1,8 +1,11 @@
 // strapi/vite.config.js
-import { defineConfig } from 'vite';
+const { mergeConfig } = require('vite');
 
-export default defineConfig({
-  server: {
-    allowedHosts: true, // Erlaubt JEDEN Host-Header 
-  },
-});
+module.exports = (config) => {
+  // Important: always return the modified config
+  return mergeConfig(config, {
+    server: {
+      allowedHosts: true, // Wir erlauben für Staging alle Hosts
+    },
+  });
+};
