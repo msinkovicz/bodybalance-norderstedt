@@ -556,6 +556,40 @@ export interface ApiImprintImprint extends Struct.SingleTypeSchema {
   };
 }
 
+export interface ApiNewNew extends Struct.CollectionTypeSchema {
+  collectionName: 'news';
+  info: {
+    displayName: 'New';
+    pluralName: 'news';
+    singularName: 'new';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    Content: Schema.Attribute.Blocks;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    ExpirationDate: Schema.Attribute.Date;
+    FeaturedImage: Schema.Attribute.Media<
+      'images' | 'files' | 'videos' | 'audios'
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::new.new'> &
+      Schema.Attribute.Private;
+    News_slug: Schema.Attribute.UID<'Title'>;
+    publishedAt: Schema.Attribute.DateTime;
+    PublishedDate: Schema.Attribute.Date;
+    Seo: Schema.Attribute.Component<'seo.seo', true>;
+    SortIndex: Schema.Attribute.Integer;
+    Title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiPrivacyPrivacy extends Struct.SingleTypeSchema {
   collectionName: 'privacies';
   info: {
@@ -1216,6 +1250,7 @@ declare module '@strapi/strapi' {
       'api::global-seo.global-seo': ApiGlobalSeoGlobalSeo;
       'api::homepage.homepage': ApiHomepageHomepage;
       'api::imprint.imprint': ApiImprintImprint;
+      'api::new.new': ApiNewNew;
       'api::privacy.privacy': ApiPrivacyPrivacy;
       'api::schedule-entry.schedule-entry': ApiScheduleEntryScheduleEntry;
       'api::service.service': ApiServiceService;

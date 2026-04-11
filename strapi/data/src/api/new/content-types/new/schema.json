@@ -1,0 +1,49 @@
+{
+  "kind": "collectionType",
+  "collectionName": "news",
+  "info": {
+    "singularName": "new",
+    "pluralName": "news",
+    "displayName": "New"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Title": {
+      "type": "string"
+    },
+    "PublishedDate": {
+      "type": "date"
+    },
+    "ExpirationDate": {
+      "type": "date"
+    },
+    "Content": {
+      "type": "blocks"
+    },
+    "FeaturedImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "SortIndex": {
+      "type": "integer"
+    },
+    "News_slug": {
+      "type": "uid",
+      "targetField": "Title"
+    },
+    "Seo": {
+      "type": "component",
+      "component": "seo.seo",
+      "repeatable": true
+    }
+  }
+}

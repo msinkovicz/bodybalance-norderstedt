@@ -57,6 +57,7 @@ export default function Navbar() {
           <Link href="/angebote" onClick={() => setIsOpen(false)}>Angebote</Link>
           <Link href="/team" onClick={() => setIsOpen(false)}>Team</Link>
           <Link href="/kursplan" onClick={() => setIsOpen(false)}>Kursplan</Link>
+          <Link href="/aktuelles" onClick={() => setIsOpen(false)}>Aktuelles</Link>
           <Link href="/kontakt" onClick={() => setIsOpen(false)}>Kontakt</Link>
         </nav>
       </div>
