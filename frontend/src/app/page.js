@@ -41,9 +41,17 @@ async function getHomepageData() {
 }
 
 async function getServices() {
+  // Wir nutzen URLSearchParams für eine saubere Strukturierung der Anfrage
+  const query = new URLSearchParams({
+    'populate': '*',
+    'sort[0]': 'Service_Order:asc',
+    'sort[1]': 'createdAt:desc',
+    'pagination[pageSize]': '100', // Hier setzen wir das Limit hoch
+  }).toString();
+
   try {
     const res = await fetch(
-      `${STRAPI_URL}/api/services?populate=*&sort[0]=Service_Order:asc&sort[1]=createdAt:desc`, 
+      `${STRAPI_URL}/api/services?${query}`, 
       { cache: 'no-store' }
     );
     const json = await res.json();
