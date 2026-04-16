@@ -82,6 +82,12 @@ export default async function KursplanPage() {
           <h1 className="full-width-title">Kursplan</h1>
         </header>
         
+        <p style={{ textAlign: 'left', marginBottom: '30px' }}>
+          Bitte beachte, dass alle Kursleiterinnen und Kursleiter selbstständig ihre Kurse verwalten.
+          Wenn Du Informationen zu einem bestimmten Kurs benötigst, wende Dich bitte direkt an die Kursleitung.
+          Die Kontaktdaten findest du, wenn du dem Link mit dem Kursleitungsnamen folgst. Vielen Dank für dein Verständnis!
+        </p>
+
         {scheduleEntries.length === 0 ? (
           <p style={{ textAlign: 'center' }}>Aktuell sind keine Kurse eingetragen.</p>
         ) : (
