@@ -1,22 +1,33 @@
 'use client';
 
 import { BlocksRenderer } from '@strapi/blocks-react-renderer';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+
+function isSafeUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim().toLowerCase();
+  return (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('mailto:') ||
+    trimmed.startsWith('tel:') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('#')
+  );
+}
 
 export default function CustomBlocksRenderer({ content }) {
-  const [mounted, setMounted] = useState(false);
-
   useEffect(() => {
-    setMounted(true);
-    
-    // Unser Fix für die Anker-Sprünge (#lena-delfs)
-    if (window.location.hash) {
-      const id = window.location.hash.substring(1);
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 400); // 400ms warten, bis Text und Bilder sicher da sind
-    }
+    // Fix für die Anker-Sprünge (#lena-delfs etc.)
+    if (!window.location.hash) return;
+
+    const id = decodeURIComponent(window.location.hash.substring(1));
+    const timer = setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 400);
+
+    return () => clearTimeout(timer);
   }, []);
 
   // Wenn gar kein Text in Strapi hinterlegt wurde
@@ -24,27 +35,22 @@ export default function CustomBlocksRenderer({ content }) {
     return null;
   }
 
-  // SERVER & ERSTER CLIENT-RENDER: 
-  // Wir geben eine leere Hülle zurück. Das verhindert jeden Mismatch,
-  // selbst wenn Strapi kaputtes HTML schickt.
-  if (!mounted) {
-    return <div className="strapi-blocks-wrapper" style={{ minHeight: '100px' }}></div>;
-  }
-
-  // NACH DEM LADEN: Der echte Inhalt wird eingefügt
   return (
     <div className="strapi-blocks-wrapper">
-      <BlocksRenderer 
-        content={content} 
+      <BlocksRenderer
+        content={content}
         blocks={{
           paragraph: ({ children }) => <p className="content-p">{children}</p>,
           link: ({ children, url }) => {
-            const isExternal = url?.startsWith('http');
+            if (!isSafeUrl(url)) {
+              return <span>{children}</span>;
+            }
+            const isExternal = url.startsWith('http://') || url.startsWith('https://');
             return (
-              <a 
-                href={url} 
-                target={isExternal ? "_blank" : undefined} 
-                rel={isExternal ? "noopener noreferrer" : undefined}
+              <a
+                href={url}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
               >
                 {children}
               </a>

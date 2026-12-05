@@ -1,23 +1,46 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 1. Deine bestehende Bild-Konfiguration für den Pi
+  // Verbirgt den "X-Powered-By: Next.js" Header
+  poweredByHeader: false,
+
+  // 1. Bild-Konfiguration für Pi, Staging und Production
   images: {
     remotePatterns: [
       {
+        protocol: 'https',
+        hostname: 'bodybalance-norderstedt.de',
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.bodybalance-norderstedt.de',
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'staging.bodybalance-norderstedt.de',
+        pathname: '/uploads/**',
+      },
+      {
         protocol: 'http',
-        hostname: '192.168.1.2', // Deine Pi-IP
+        hostname: '192.168.1.2',
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'http',
+        hostname: '192.168.1.2',
         port: '1337',
         pathname: '/uploads/**',
       },
     ],
   },
 
-  // 2. Die neuen 301-Weiterleitungen für den Domain-Umzug
+  // 2. Die 301-Weiterleitungen für den Domain-Umzug
   async redirects() {
     return [
       // --- KATEGORIEN & ÜBERSICHTEN ---
       {
-        source: '/yoga-angebote', 
+        source: '/yoga-angebote',
         destination: '/angebote',
         permanent: true, // true = 301 Redirect (Wichtig für Google!)
       },
@@ -45,7 +68,7 @@ const nextConfig = {
       },
       {
         source: '/ayurveda-massage',
-        destination: '/angebote#ayurveda-massage', // Achte darauf, dass der Slug in Strapi exakt so heißt
+        destination: '/angebote#ayurveda-massage',
         permanent: true,
       },
     ];

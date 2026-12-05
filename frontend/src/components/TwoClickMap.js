@@ -2,12 +2,26 @@
 
 import { useState } from 'react';
 
+function isValidGoogleMapsUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return false;
+    const isGoogleMapsEmbed =
+      parsed.hostname === 'www.google.com' && parsed.pathname.startsWith('/maps/embed');
+    const isMapsSubdomain = parsed.hostname === 'maps.google.com';
+    return isGoogleMapsEmbed || isMapsSubdomain;
+  } catch {
+    return false;
+  }
+}
+
 // Wir nehmen die URL jetzt als Prop von der Kontakt-Seite entgegen
 export default function TwoClickMap({ googleMapsUrl }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Fallback, falls kein Link übergeben wurde
-  if (!googleMapsUrl) return null;
+  // Fallback, falls kein gültiger Google-Maps-Link übergeben wurde
+  if (!isValidGoogleMapsUrl(googleMapsUrl)) return null;
 
   if (isLoaded) {
     // Wenn aktiviert, laden wir das echte iFrame mit dem Link aus Strapi
@@ -18,7 +32,7 @@ export default function TwoClickMap({ googleMapsUrl }) {
           width="100%"
           height="100%"
           style={{ border: 0, filter: 'grayscale(0.3) sepia(0.1)' }} /* Dein Styling für die Karte übernommen */
-          allowFullScreen=""
+          allowFullScreen
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           title="Google Maps Standort"
