@@ -515,7 +515,6 @@ background-color: var(--accent-color);
 /* --- TWO CLICK MAP (DSGVO) --- */
 .map-container {
   width: 100%;
-  /* height: 450px; <-- Diese Zeile löschen */
   aspect-ratio: 1 / 1; /* <-- NEU: Macht die Box immer exakt quadratisch */
   border-radius: var(--radius-md, 12px);
   overflow: hidden;

@@ -1,25 +1,28 @@
 // src/app/layout.js
-import './globals.css'
-import { Maven_Pro } from 'next/font/google'; // Import des Fonts
-import Navbar from '@/components/Navbar' // Hier importieren wir die neue Komponente
-import Footer from '@/components/Footer' // Hier importieren wir die neue Komponente
-import BackToTop from '@/components/BackToTop'; // Import der BackToTop-Komponente
+import './globals.css';
+import { Maven_Pro } from 'next/font/google';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import BackToTop from '@/components/BackToTop';
 
 export const metadata = {
-  title: 'Body Balance Studio',
-  description: 'Dein Ort für Yoga, Massage und innere Balance',
+  title: {
+    default: 'bodybalance norderstedt',
+    template: '%s | bodybalance norderstedt',
+  },
+  description: 'Dein Ort für Yoga, Massage und innere Balance in Norderstedt',
 };
 
 // Konfiguration des Fonts
 const mavenPro = Maven_Pro({
   subsets: ['latin'],
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800', '900'], // Alle Gewichte, die du brauchst
+  weight: ['400', '500', '600', '700', '800', '900'],
 });
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de" className={mavenPro.className}>
+    <html lang="de" className={mavenPro.className} data-scroll-behavior="smooth">
       <body>
         {/* Die Navbar bleibt immer oben fixiert */}
         <Navbar />

@@ -1,55 +1,60 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
+import BackButton from '@/components/BackButton';
 import Image from 'next/image';
-import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL;
+
+async function getNewsPost(slug) {
+  const query = new URLSearchParams({
+    'filters[News_slug][$eq]': slug,
+    populate: '*',
+  }).toString();
+
+  try {
+    const res = await fetch(`${STRAPI_URL}/api/news?${query}`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) {
+      console.error(`Strapi-Fehler bei News-Slug "${slug}": HTTP ${res.status}`);
+      return null;
+    }
+    const json = await res.json();
+    return json.data?.[0] || null;
+  } catch (e) {
+    console.error('Fehler beim Laden des News-Beitrags:', e);
+    return null;
+  }
+}
 
 // Metadaten für den spezifischen News-Beitrag generieren
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  try {
-    // Wir filtern nach dem News_slug und laden die Seo-Komponente
-    const res = await fetch(`${STRAPI_URL}/api/news?filters[News_slug][$eq]=${slug}&populate[Seo]=*`, { cache: 'no-store' });
-    const json = await res.json();
-    const post = json.data?.[0];
-    const d = post?.attributes || post;
-    const seo = d?.Seo?.[0];
+  const post = await getNewsPost(slug);
 
-    return {
-      title: seo?.metaTitle || `${d?.Title || 'Aktuelles'} | Body Balance Studio`,
-      description: seo?.metaDescription || 'Neuigkeiten und Updates aus deinem Body Balance Studio.',
-    };
-  } catch (error) {
-    return { title: 'Aktuelles | Body Balance Studio' };
+  if (!post) {
+    return { title: 'Beitrag nicht gefunden' };
   }
+
+  const d = post.attributes || post;
+  const seo = Array.isArray(d.Seo) ? d.Seo[0] : d.Seo;
+
+  return {
+    title: seo?.metaTitle || d.Title || 'Aktuelles',
+    description:
+      seo?.metaDescription ||
+      'Neuigkeiten, Workshops und aktuelle Hinweise von bodybalance norderstedt.',
+  };
 }
 
 export default async function NewsDetailPage({ params }) {
   const { slug } = await params;
-  
-  // Daten laden für den spezifischen Beitrag
-  const url = `${STRAPI_URL}/api/news?filters[News_slug][$eq]=${slug}&populate=*`;
-  
-  let post = null;
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    const json = await res.json();
-    post = json.data?.[0];
-  } catch (e) {
-    console.error("Fehler beim Laden des News-Beitrags:", e);
-  }
+  const post = await getNewsPost(slug);
 
   if (!post) {
-    return (
-      <main style={{ paddingTop: '100px' }}>
-        <div className="container">
-          <Link href="/aktuelles" className="back-to-overview">← Zurück zur Übersicht</Link>
-          <p style={{ marginTop: '20px' }}>Beitrag nicht gefunden.</p>
-        </div>
-      </main>
-    );
+    notFound();
   }
 
   const d = post.attributes || post;
@@ -57,24 +62,21 @@ export default async function NewsDetailPage({ params }) {
   return (
     <main style={{ paddingTop: '60px' }}>
       <div className="container">
-        
         {/* Zurück-Button */}
         <div className="back-button-wrapper" style={{ marginBottom: '40px' }}>
-          <Link href="/aktuelles" className="back-to-overview">
-            <span className="arrow">←</span> Zurück zur Übersicht
-          </Link>
+          <BackButton fallbackHref={`/aktuelles#${d.News_slug}`} label="Zurück" />
         </div>
 
         <section className="service-section-container">
           <h1 className="full-width-title">{d.Title}</h1>
-          
+
           <div className="service-content-split">
-            {/* Bild-Bereich (Conditional Rendering, falls kein Bild vorhanden ist) */}
+            {/* Bild-Bereich */}
             {d.FeaturedImage?.url && (
               <div className="service-image">
-                <Image 
-                  src={`${STRAPI_URL}${d.FeaturedImage.url}`} 
-                  alt={d.Title}
+                <Image
+                  src={`${STRAPI_URL}${d.FeaturedImage.url}`}
+                  alt={d.Title || 'News Bild'}
                   width={800}
                   height={600}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '15px' }}
@@ -84,12 +86,19 @@ export default async function NewsDetailPage({ params }) {
             )}
 
             {/* Inhalts-Bereich */}
-            <div className="service-text" style={!d.FeaturedImage?.url ? { width: '100%', flex: '1' } : {}}>
+            <div
+              className="service-text"
+              style={!d.FeaturedImage?.url ? { width: '100%', flex: '1' } : {}}
+            >
+              {d.PublishedDate && (
                 <p style={{ color: 'var(--accent-color)', fontWeight: 'bold', marginBottom: '10px' }}>
-                  {d.PublishedDate ? new Date(d.PublishedDate).toLocaleDateString('de-DE') : ''}
+                  <time dateTime={d.PublishedDate}>
+                    {new Date(d.PublishedDate).toLocaleDateString('de-DE')}
+                  </time>
                 </p>
-                
-                <CustomBlocksRenderer content={d.Content} />
+              )}
+
+              <CustomBlocksRenderer content={d.Content} />
             </div>
           </div>
         </section>

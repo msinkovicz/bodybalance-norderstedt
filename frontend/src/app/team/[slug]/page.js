@@ -1,21 +1,25 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
 import Image from 'next/image';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL;
 
-// Helferfunktion für externe Links (identisch zu deiner team/page.js)
 function renderExternalLink(url, label) {
-  if (!url) return null;
-  const href = url.startsWith('http') ? url : `https://${url}`;
-  const displayLabel = label || url.replace(/^https?:\/\//, '');
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  const href =
+    trimmed.startsWith('https://') || trimmed.startsWith('http://')
+      ? trimmed
+      : `https://${trimmed}`;
+  const displayLabel = label || trimmed.replace(/^https?:\/\//, '');
 
   return (
-    <a 
-      href={href} 
-      target="_blank" 
+    <a
+      href={href}
+      target="_blank"
       rel="noopener noreferrer"
       className="external-link-arrow"
     >
@@ -24,59 +28,58 @@ function renderExternalLink(url, label) {
   );
 }
 
+async function getTeamMember(slug) {
+  const query = new URLSearchParams({
+    'filters[Team_Slug][$eq]': slug,
+    populate: '*',
+  }).toString();
+
+  try {
+    const res = await fetch(`${STRAPI_URL}/api/teams?${query}`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) {
+      console.error(`Strapi-Fehler bei Team-Slug "${slug}": HTTP ${res.status}`);
+      return null;
+    }
+    const json = await res.json();
+    return json.data?.[0] || null;
+  } catch (err) {
+    console.error('Fehler beim Laden des Teammitglieds:', err);
+    return null;
+  }
+}
+
 // SEO Metadaten generieren
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  try {
-    const res = await fetch(`${STRAPI_URL}/api/teams?filters[Team_Slug][$eq]=${slug}&populate[Seo]=*`, { cache: 'no-store' });
-    const json = await res.json();
-    const member = json.data?.[0];
-    const seo = member?.Seo?.[0];
+  const member = await getTeamMember(slug);
 
-    return {
-      title: seo?.metaTitle || `${member?.Team_Name} | Team Body Balance Studio`,
-      description: seo?.metaDescription || `Lerne ${member?.Team_Name} kennen – deine Expertin im Body Balance Studio.`,
-    };
-  } catch (e) {
-    return { title: 'Team Mitglied | Body Balance Studio' };
+  if (!member) {
+    return { title: 'Teammitglied nicht gefunden' };
   }
+
+  const seo = Array.isArray(member.Seo) ? member.Seo[0] : member.Seo;
+
+  return {
+    title: seo?.metaTitle || `${member.Team_Name} – Team`,
+    description:
+      seo?.metaDescription ||
+      `Lerne ${member.Team_Name} kennen – dein Team bei bodybalance norderstedt.`,
+  };
 }
 
 export default async function TeamMemberLandingPage({ params }) {
   const { slug } = await params;
-  
-  // Daten laden (mit allen Relationen wie in der Übersicht)
-  const query = new URLSearchParams({
-    'filters[Team_Slug][$eq]': slug,
-    'populate[Team_Picture][populate]': '*',
-    'populate[services][populate]': '*',
-    'populate[Seo]': '*',
-  }).toString();
-
-  let member = null;
-  try {
-    const res = await fetch(`${STRAPI_URL}/api/teams?${query}`, { cache: 'no-store' });
-    const json = await res.json();
-    member = json.data?.[0];
-  } catch (err) {
-    console.error("Fehler beim Laden des Teammitglieds:", err);
-  }
+  const member = await getTeamMember(slug);
 
   if (!member) {
-    return (
-      <main className="kursplan-main">
-        <div className="container" style={{ paddingTop: '100px' }}>
-          <Link href="/team" className="back-to-overview">← Zurück zur Übersicht</Link>
-          <p style={{ marginTop: '20px' }}>Teammitglied nicht gefunden.</p>
-        </div>
-      </main>
-    );
+    notFound();
   }
 
   return (
     <main style={{ paddingTop: '60px' }}>
       <div className="container">
-        
         {/* Zurück-Button mit Anker zur Position in der Liste */}
         <div className="back-button-wrapper" style={{ marginBottom: '40px' }}>
           <Link href={`/team#${member.Team_Slug}`} className="back-to-overview">
@@ -86,14 +89,13 @@ export default async function TeamMemberLandingPage({ params }) {
 
         <section className="team-section-container">
           <h1 className="full-width-title">{member.Team_Name}</h1>
-          
+
           <div className="service-content-split">
-            
             {/* Bild-Bereich */}
             <div className="service-image">
               {member.Team_Picture?.url && (
-                <Image 
-                  src={`${STRAPI_URL}${member.Team_Picture.url}`} 
+                <Image
+                  src={`${STRAPI_URL}${member.Team_Picture.url}`}
                   alt={member.Team_Name}
                   width={800}
                   height={800}
@@ -105,18 +107,17 @@ export default async function TeamMemberLandingPage({ params }) {
 
             {/* Text- und Info-Bereich */}
             <div className="service-text">
-                {/* KEIN Wrapper mehr, einfach direkt aufrufen! */}
-                <CustomBlocksRenderer content={member.Team_Description} />
+              <CustomBlocksRenderer content={member.Team_Description} />
 
-              {/* Liste der Kurse (wie in deiner team/page.js) */}
+              {/* Liste der Kurse */}
               {member.services && member.services.length > 0 && (
                 <div className="instructor-list" style={{ marginTop: '30px' }}>
-                  <h4>Meine Kurse & Angebote:</h4>
+                  <h2 style={{ fontSize: '1.1rem', marginTop: 0 }}>Meine Kurse & Angebote:</h2>
                   <ul style={{ listStyle: 'none', padding: 0 }}>
                     {member.services.map((service) => (
-                      <li key={service.id} style={{ marginBottom: '10px' }}>
-                        <Link 
-                          href={`/angebote/${service.Service_Slug}`} 
+                      <li key={service.documentId || service.id} style={{ marginBottom: '10px' }}>
+                        <Link
+                          href={`/angebote/${service.Service_Slug}`}
                           className="instructor-link"
                         >
                           {service.Service_Title}
@@ -128,8 +129,11 @@ export default async function TeamMemberLandingPage({ params }) {
                 </div>
               )}
 
-              {/* Kontakt-Infos (wie in deiner team/page.js) */}
-              <div className="team-contact-info" style={{ marginTop: '30px', paddingTop: '20px', borderTop: '1px solid #eee' }}>
+              {/* Kontakt-Infos */}
+              <div
+                className="team-contact-info"
+                style={{ marginTop: '30px', paddingTop: '20px', borderTop: '1px solid #eee' }}
+              >
                 {member.Team_Telefon && (
                   <div className="contact-item" style={{ marginBottom: '10px' }}>
                     <strong>Telefon: </strong>
@@ -142,9 +146,7 @@ export default async function TeamMemberLandingPage({ params }) {
                 {member.Team_Email && (
                   <div className="contact-item" style={{ marginBottom: '10px' }}>
                     <strong>E-Mail: </strong>
-                    <a href={`mailto:${member.Team_Email}`}>
-                      {member.Team_Email}
-                    </a>
+                    <a href={`mailto:${member.Team_Email}`}>{member.Team_Email}</a>
                   </div>
                 )}
 
@@ -155,8 +157,8 @@ export default async function TeamMemberLandingPage({ params }) {
                   </div>
                 )}
               </div>
-            </div> {/* Ende service-text */}
-          </div> {/* Ende service-content-split */}
+            </div>
+          </div>
         </section>
       </div>
     </main>

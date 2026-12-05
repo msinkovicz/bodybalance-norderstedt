@@ -1,12 +1,11 @@
-// import { BlocksRenderer } from '@strapi/blocks-react-renderer';
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL;
 
 export const metadata = {
-  title: 'Impressum | bodybalance norderstedt',
+  title: 'Impressum',
   robots: {
     index: false,
     follow: false,
@@ -15,11 +14,17 @@ export const metadata = {
 
 async function getImprint() {
   try {
-    const res = await fetch(`${STRAPI_URL}/api/imprint`, { cache: 'no-store' });
+    const res = await fetch(`${STRAPI_URL}/api/imprint`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) {
+      console.error(`Strapi-Fehler beim Laden des Impressums: HTTP ${res.status}`);
+      return null;
+    }
     const json = await res.json();
-    return json.data || null;
+    return json.data?.attributes || json.data || null;
   } catch (e) {
-    console.error("Fehler beim Laden des Impressums:", e);
+    console.error('Fehler beim Laden des Impressums:', e);
     return null;
   }
 }
@@ -35,7 +40,9 @@ export default async function ImprintPage() {
           {data?.Content ? (
             <CustomBlocksRenderer content={data.Content} />
           ) : (
-            <p>Inhalt wird geladen...</p>
+            <p style={{ opacity: 0.7 }}>
+              Das Impressum konnte aktuell nicht geladen werden. Bitte versuche es später noch einmal.
+            </p>
           )}
         </div>
       </div>
