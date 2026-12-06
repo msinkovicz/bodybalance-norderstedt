@@ -43,6 +43,9 @@ export default function Navbar() {
                 
         {/* BURGER MENU RECHTS */}
         <button 
+          type="button"
+          aria-label={isOpen ? 'Menü schließen' : 'Menü öffnen'}
+          aria-expanded={isOpen}
           className={`burger-menu ${isOpen ? 'open' : ''}`} 
           onClick={() => setIsOpen(!isOpen)}
         >
@@ -57,6 +60,7 @@ export default function Navbar() {
           <Link href="/angebote" onClick={() => setIsOpen(false)}>Angebote</Link>
           <Link href="/team" onClick={() => setIsOpen(false)}>Team</Link>
           <Link href="/kursplan" onClick={() => setIsOpen(false)}>Kursplan</Link>
+          <Link href="/galerie" onClick={() => setIsOpen(false)}>Galerie</Link>
           <Link href="/aktuelles" onClick={() => setIsOpen(false)}>Aktuelles</Link>
           <Link href="/kontakt" onClick={() => setIsOpen(false)}>Kontakt</Link>
         </nav>
