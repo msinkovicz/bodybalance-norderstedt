@@ -53,6 +53,16 @@
     "Team_Slug": {
       "type": "uid",
       "targetField": "Team_Name"
+    },
+    "is_owner": {
+      "type": "boolean",
+      "default": false
+    },
+    "Team_Role": {
+      "type": "string"
+    },
+    "Team_Short_Teaser": {
+      "type": "text"
     }
   }
 }

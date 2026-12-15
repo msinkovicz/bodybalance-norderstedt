@@ -47,6 +47,30 @@
       "type": "component",
       "component": "seo.seo",
       "repeatable": true
+    },
+    "is_carmen_offer": {
+      "type": "boolean",
+      "default": false
+    },
+    "Service_Category": {
+      "type": "enumeration",
+      "enum": [
+        "Yoga",
+        "Shiatsu",
+        "Ayurveda",
+        "Massage",
+        "Therapie",
+        "Coaching",
+        "Wellness",
+        "Spirituelle Angebote",
+        "Tanz"
+      ]
+    },
+    "Service_Meta": {
+      "type": "string"
+    },
+    "Service_CTA_Label": {
+      "type": "string"
     }
   }
 }

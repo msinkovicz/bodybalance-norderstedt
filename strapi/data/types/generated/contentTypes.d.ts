@@ -713,6 +713,8 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     instructor: Schema.Attribute.Relation<'manyToMany', 'api::team.team'>;
+    is_carmen_offer: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -721,7 +723,22 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
     Seo: Schema.Attribute.Component<'seo.seo', true>;
+    Service_Category: Schema.Attribute.Enumeration<
+      [
+        'Yoga',
+        'Shiatsu',
+        'Ayurveda',
+        'Massage',
+        'Therapie',
+        'Coaching',
+        'Wellness',
+        'Spirituelle Angebote',
+        'Tanz',
+      ]
+    >;
+    Service_CTA_Label: Schema.Attribute.String;
     Service_Description: Schema.Attribute.Blocks;
+    Service_Meta: Schema.Attribute.String;
     Service_Order: Schema.Attribute.Integer;
     Service_Picture: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios'
@@ -749,6 +766,7 @@ export interface ApiTeamTeam extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    is_owner: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::team.team'> &
       Schema.Attribute.Private;
@@ -762,6 +780,8 @@ export interface ApiTeamTeam extends Struct.CollectionTypeSchema {
     Team_Picture: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios'
     >;
+    Team_Role: Schema.Attribute.String;
+    Team_Short_Teaser: Schema.Attribute.Text;
     Team_Slug: Schema.Attribute.UID<'Team_Name'>;
     Team_Telefon: Schema.Attribute.String;
     Team_Website: Schema.Attribute.String;
