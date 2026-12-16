@@ -728,3 +728,277 @@ background-color: var(--accent-color);
 }
 
 /* --- TWO CLICK MAP (DSGVO) --- */
+
+
+/* --- ANGEBOTE ÜBERSICHT (REDESIGN V2) --- */
+.offers-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 40px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background-color: #FFFFFF;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--brand-ocean);
+  color: var(--brand-ocean);
+}
+
+.filter-pill.active {
+  background-color: var(--brand-ocean);
+  border-color: var(--brand-ocean);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.carmen-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--brand-ocean);
+}
+
+.carmen-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+.carmen-toggle small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.offers-section-header {
+  margin-bottom: 24px;
+}
+
+.offers-section-header h2 {
+  color: var(--brand-ocean);
+  font-size: 1.6rem;
+  margin: 0 0 6px 0;
+}
+
+.offers-section-header p {
+  color: var(--text-muted);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.offers-empty-note {
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 20px 0;
+}
+
+/* Block 1: Carmens Foto-Karten (4 Spalten Desktop) */
+.carmen-offers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.carmen-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px rgba(14, 53, 96, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.carmen-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(14, 53, 96, 0.1);
+}
+
+.carmen-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background-color: var(--surface-color);
+  overflow: hidden;
+}
+
+.carmen-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carmen-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background-color: var(--primary-color);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 5px 10px;
+  border-radius: 6px;
+  z-index: 2;
+}
+
+.carmen-card-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.carmen-card-body h3 {
+  color: var(--brand-ocean);
+  font-size: 1.15rem;
+  margin: 0 0 8px 0;
+}
+
+.carmen-card-teaser {
+  font-size: 0.9rem;
+  color: var(--text-color);
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.carmen-card-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0 0 16px 0;
+}
+
+.carmen-card-btn {
+  display: block;
+  text-align: center;
+  padding: 10px 14px;
+  background-color: var(--brand-ocean);
+  color: #FFFFFF;
+  text-decoration: none;
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease;
+}
+
+.carmen-card-btn:hover {
+  background-color: var(--brand-flow-dark);
+}
+
+/* Block 2: Partner-Leistungskarten ohne Fotos (3 Spalten Desktop) */
+.partner-offers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.partner-service-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.partner-service-card:hover {
+  border-color: var(--brand-flow-light);
+  box-shadow: 0 6px 18px rgba(14, 53, 96, 0.06);
+}
+
+.partner-cat-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  margin-bottom: 12px;
+}
+
+.partner-service-card h3 {
+  color: var(--brand-ocean);
+  font-size: 1.15rem;
+  margin: 0 0 8px 0;
+}
+
+.partner-service-teaser {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0 0 16px 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.partner-service-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.partner-provider-line {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.partner-detail-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--brand-flow-light);
+  text-decoration: none;
+}
+
+.partner-detail-link:hover {
+  color: var(--brand-ocean);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1100px) {
+  .carmen-offers-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .partner-offers-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .carmen-offers-grid,
+  .partner-offers-grid {
+    grid-template-columns: 1fr;
+  }
+}
