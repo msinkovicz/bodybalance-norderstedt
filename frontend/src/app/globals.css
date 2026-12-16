@@ -1,5 +1,5 @@
 :root {
-  /* Farben */
+  /* Farben alt
   --primary-color: #6E1D8B;
   --background-color: #F8F9FA;
   --text-color: #2D3142;
@@ -7,14 +7,33 @@
   --card-bg: #FFFFFF;
 
   --hero-gradient-top: #6E1D8B;
-  --hero-gradient-bottom: #0e3560;
+  --hero-gradient-bottom: #0e3560; */
   
-  /* Abstände */
+  --primary-color: #6E1D8B;        /* Deep Purple – Carmens Badges & Akzente */
+  --brand-ocean: #0E3560;          /* Deep Ocean – Headlines & Primär-Buttons */
+  --brand-indigo: #35428B;         /* Indigo – Info-Icons & dezente Rahmen */
+  --brand-flow-dark: #114D89;      /* Hover-State für Buttons */
+  --brand-flow-light: #237AB1;     /* Hellblau – Partner-Akzente & Links */
+
+  /* UI-Flächen & Text */
+  --background-color: #FFFFFF;     /* Reines Weiß laut Brand Guide */
+  --surface-color: #F4F6FA;        /* Kühle Fläche für Disclaimer & Infoboxen */
+  --border-subtle: #E2E8F0;        /* Dezente Kartenrahmen */
+  --text-color: #1E293B;           /* Fließtext */
+  --text-muted: #64748B;           /* Metadaten & Hinweise */
+  --accent-color: #0E3560;         /* Ersetzt das alte Koralle für bestehende Elemente */
+  --card-bg: #FFFFFF;
+  
+  --hero-gradient-top: #6E1D8B;
+  --hero-gradient-bottom: #0E3560;
+
+  /* Abstände und Radien*/
   --spacing-s: 8px;
   --spacing-m: 16px;
   --spacing-l: 32px;
   --spacing-xl: 64px;
   --radius-md: 12px;
+  --radius-btn: 8px;
 
   /* Schriftarten */
   --font-main: 'Maven Pro', sans-serif;
@@ -56,14 +75,21 @@ img {
   padding: 0 var(--spacing-m);
 }
 
-/* --- HEADER & NAVIGATION --- */
+.container-wide {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-m);
+}
+
+/* --- HEADER & NAVIGATION (REDESIGN V2) --- */
 .main-header {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 70px;
-  background-color: var(--background-color);
+  height: 76px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--border-subtle);
   transition: all 0.3s ease;
   z-index: 1000;
   display: flex;
@@ -71,8 +97,8 @@ img {
 }
 
 .header-scrolled {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  height: 65px;
+  box-shadow: 0 4px 20px rgba(14, 53, 96, 0.08);
+  height: 66px;
 }
 
 .header-flex {
@@ -80,53 +106,109 @@ img {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding: 0 var(--spacing-m);
 }
 
-.logo {
-  font-weight: 800;
-  font-size: 1.4rem;
-  color: var(--primary-color);
+/* Desktop Navigation */
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-item {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text-color);
   text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 
-.nav-links {
-  position: fixed;
-  top: 0;
-  right: -100%; 
-  width: 300px;
-  height: 100vh;
-  background-color: #ffffff;
+.nav-item:hover {
+  color: var(--primary-color);
+}
+
+.nav-item.active {
+  color: var(--primary-color);
+  font-weight: 600;
+  border-bottom-color: var(--primary-color);
+}
+
+/* Dropdown Menü */
+.nav-dropdown {
+  position: relative;
+  padding: 10px 0; /* Verhindert, dass das Menü beim Bewegen der Maus sofort zuklappt */
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 280px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px rgba(14, 53, 96, 0.12);
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 2rem;
-  transition: right 0.4s cubic-bezier(0.77,0.2,0.05,1.0);
-  box-shadow: -10px 0 30px rgba(0,0,0,0.1);
-  z-index: 1500;
+  gap: 4px;
+  z-index: 1200;
 }
 
-.nav-links.nav-open {
-  right: 0;
-}
-
-.nav-links a {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #1a1a1a !important;
+.dropdown-link {
+  padding: 10px 14px;
+  border-radius: 8px;
   text-decoration: none;
+  color: var(--text-color);
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* --- BURGER MENU --- */
+.dropdown-link:hover {
+  background-color: var(--surface-color);
+  color: var(--brand-ocean);
+}
+
+.dropdown-highlight {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* CTA Button rechts im Header */
+.nav-cta-btn {
+  padding: 9px 18px;
+  border: 1.5px solid var(--brand-ocean);
+  border-radius: var(--radius-btn);
+  color: var(--brand-ocean);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: all 0.2s ease;
+}
+
+.nav-cta-btn:hover {
+  background-color: var(--brand-ocean);
+  color: #FFFFFF;
+}
+
+/* Burger Button (auf Desktop ausgeblendet) */
 .burger-menu {
+  display: none;
   z-index: 2000;
   width: 44px;
   height: 44px;
   background: transparent;
   border: none;
   cursor: pointer;
-  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -134,17 +216,119 @@ img {
 
 .burger-menu span {
   display: block;
-  width: 28px;
-  height: 3px;
-  background-color: #1a1a1a;
+  width: 26px;
+  height: 2.5px;
+  background-color: var(--brand-ocean);
   margin: 3px 0;
   transition: all 0.3s ease-in-out;
   border-radius: 2px;
 }
 
-.burger-menu.open span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.burger-menu.open span:nth-child(1) { transform: translateY(8.5px) rotate(45deg); }
 .burger-menu.open span:nth-child(2) { opacity: 0; transform: translateX(10px); }
-.burger-menu.open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+.burger-menu.open span:nth-child(3) { transform: translateY(-8.5px) rotate(-45deg); }
+
+/* Mobile Slide-in Navigation */
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: min(340px, 88vw);
+  height: 100vh;
+  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 96px 24px 28px 24px;
+  transition: right 0.35s cubic-bezier(0.77, 0.2, 0.05, 1.0);
+  box-shadow: -10px 0 30px rgba(14, 53, 96, 0.12);
+  z-index: 1500;
+  overflow-y: auto;
+}
+
+.mobile-nav.nav-open {
+  right: 0;
+}
+
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mobile-link {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--brand-ocean);
+  text-decoration: none;
+  padding: 6px 0 6px 12px;
+  border-left: 3px solid transparent;
+}
+
+.mobile-link.active {
+  color: var(--primary-color);
+  border-left-color: var(--primary-color);
+}
+
+.mobile-sublinks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 24px;
+  margin-top: 4px;
+}
+
+.mobile-sublinks a {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.mobile-cta-btn {
+  margin-top: 16px;
+  display: block;
+  text-align: center;
+  padding: 13px 20px;
+  background-color: var(--brand-ocean);
+  color: #FFFFFF;
+  border-radius: var(--radius-btn);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.mobile-contact-box {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: var(--surface-color);
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-contact-box a {
+  color: var(--brand-ocean);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.mobile-claim {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Breakpoint: unter 1024px auf Burger-Menü umschalten */
+@media (max-width: 1023px) {
+  .desktop-nav {
+    display: none;
+  }
+  .burger-menu {
+    display: flex;
+  }
+}
 
 /* --- LONG-PAGE SECTIONS (ANGEBOTE & TEAM) --- */
 .service-section-container, .team-section-container {

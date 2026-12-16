@@ -35,14 +35,14 @@ const nextConfig = {
     ],
   },
 
-  // 2. Die 301-Weiterleitungen für den Domain-Umzug
+  // 2. Die 301-Weiterleitungen für Domain-Umzug & Redesign v2
   async redirects() {
     return [
       // --- KATEGORIEN & ÜBERSICHTEN ---
       {
         source: '/yoga-angebote',
         destination: '/angebote',
-        permanent: true, // true = 301 Redirect (Wichtig für Google!)
+        permanent: true,
       },
       {
         source: '/yoga-kurs-termine',
@@ -51,7 +51,24 @@ const nextConfig = {
       },
       {
         source: '/team-friends',
-        destination: '/team',
+        destination: '/partner-im-haus',
+        permanent: true,
+      },
+
+      // --- REDESIGN V2: TRENNUNG CARMEN & PARTNER ---
+      {
+        source: '/team',
+        destination: '/partner-im-haus',
+        permanent: true,
+      },
+      {
+        source: '/team/carmen-sinkovicz',
+        destination: '/ueber-carmen',
+        permanent: true,
+      },
+      {
+        source: '/team/:slug',
+        destination: '/partner-im-haus/:slug',
         permanent: true,
       },
 
