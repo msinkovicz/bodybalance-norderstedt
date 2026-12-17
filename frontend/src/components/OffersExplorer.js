@@ -6,15 +6,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import PartnerDisclaimer from '@/components/PartnerDisclaimer';
 
-// Mapping der Strapi-Enumeration auf schöne deutsche Labels & Farben
-const CATEGORY_CONFIG = {
-  Yoga_Bewegung: { label: 'Yoga & Bewegung', bg: '#EBF4FA', color: '#114D89' },
-  Therapie_Coaching: { label: 'Therapie & Coaching', bg: '#F3EDF7', color: '#6E1D8B' },
-  Massagen_Wellness: { label: 'Massagen & Wellness', bg: '#EDF2F7', color: '#35428B' },
-  Tanz: { label: 'Tanz', bg: '#FCE8F3', color: '#86198F' },
-};
+// Hilfsfunktion: erzeugt aus einem Hex-Code (z. B. #114D89) eine zarte Hintergrundfarbe (~10 % Deckkraft)
+function getPillColors(hexColor) {
+  const color = hexColor && hexColor.startsWith('#') ? hexColor : '#114D89';
+  return {
+    color,
+    backgroundColor: `${color}1A`,
+  };
+}
 
-export default function OffersExplorer({ services = [], strapiUrl }) {
+export default function OffersExplorer({ services = [], categories = [], strapiUrl }) {
   const searchParams = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [onlyCarmen, setOnlyCarmen] = useState(false);
@@ -35,22 +36,30 @@ export default function OffersExplorer({ services = [], strapiUrl }) {
     }
   }, [searchParams]);
 
-  // 1. Angebote nach gewählter Kategorie filtern
+  // Nur Kategorien als Filter-Button anzeigen, denen mindestens ein Angebot zugeordnet ist
+  const activeCategories = categories
+    .map((cat) => {
+      const count = services.filter((s) =>
+        s.categories?.some((c) => c.Category_Slug === cat.Category_Slug)
+      ).length;
+      return { ...cat, count };
+    })
+    .filter((cat) => cat.count > 0);
+
+  // 1. Angebote nach gewählter Kategorie filtern (manyToMany-Prüfung mit .some())
   const filteredByCategory = services.filter((service) => {
     if (selectedCategory === 'ALL') return true;
-    return service.Service_Category === selectedCategory;
+    return service.categories?.some((c) => c.Category_Slug === selectedCategory);
   });
 
   // 2. Aufteilen in Block 1 (Carmen) und Block 2 (Partner)
   const carmenOffers = filteredByCategory.filter((s) => s.is_carmen_offer === true);
 
-  // Partner-Angebote: entweder nicht als Carmen-Angebot markiert ODER mind. ein Partner-Instructor verknüpft
   const partnerOffers = filteredByCategory.filter((s) => {
     const hasPartnerInstructor = s.instructor?.some((t) => !t.is_owner);
     return !s.is_carmen_offer || hasPartnerInstructor;
   });
 
-  // Hilfsfunktion: Namen der Partner-Kursleitungen für die Karte ermitteln
   const getPartnerNames = (service) => {
     const partners = service.instructor?.filter((t) => !t.is_owner) || [];
     if (partners.length === 0) return 'Praxis im Haus';
@@ -59,7 +68,7 @@ export default function OffersExplorer({ services = [], strapiUrl }) {
 
   return (
     <div>
-      {/* FILTERLEISTE */}
+      {/* FILTERLEISTE (100 % dynamisch aus Strapi) */}
       <div className="offers-filter-bar">
         <div className="filter-pills">
           <button
@@ -70,14 +79,14 @@ export default function OffersExplorer({ services = [], strapiUrl }) {
             Alle Angebote ({services.length})
           </button>
 
-          {Object.entries(CATEGORY_CONFIG).map(([key, cfg]) => (
+          {activeCategories.map((cat) => (
             <button
-              key={key}
+              key={cat.documentId || cat.id}
               type="button"
-              className={`filter-pill ${selectedCategory === key ? 'active' : ''}`}
-              onClick={() => setSelectedCategory(key)}
+              className={`filter-pill ${selectedCategory === cat.Category_Slug ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat.Category_Slug)}
             >
-              {cfg.label}
+              {cat.Category_Name} ({cat.count})
             </button>
           ))}
         </div>
@@ -152,7 +161,7 @@ export default function OffersExplorer({ services = [], strapiUrl }) {
         </section>
       )}
 
-      {/* BLOCK 2: ANGEBOTE DER SELBSTSTÄNDIGEN PARTNER (OHNE FOTOS, LEISTUNGSZENTRIERT) */}
+      {/* BLOCK 2: ANGEBOTE DER SELBSTSTÄNDIGEN PARTNER */}
       {!onlyCarmen && (
         <section className="offers-section" style={{ marginTop: onlyPartner ? '24px' : '64px' }}>
           <PartnerDisclaimer title="2. Angebote unserer selbstständigen Partner & Einmieter im Haus" />
@@ -163,39 +172,42 @@ export default function OffersExplorer({ services = [], strapiUrl }) {
             </p>
           ) : (
             <div className="partner-offers-grid">
-              {partnerOffers.map((service) => {
-                const cat = CATEGORY_CONFIG[service.Service_Category];
-                return (
-                  <article key={service.documentId || service.id} className="partner-service-card">
-                    <div>
-                      {cat && (
-                        <span
-                          className="partner-cat-pill"
-                          style={{ backgroundColor: cat.bg, color: cat.color }}
-                        >
-                          {cat.label}
-                        </span>
-                      )}
-                      <h3>{service.Service_Title}</h3>
-                      {service.Service_Short_Teaser && (
-                        <p className="partner-service-teaser">{service.Service_Short_Teaser}</p>
-                      )}
-                    </div>
+              {partnerOffers.map((service) => (
+                <article key={service.documentId || service.id} className="partner-service-card">
+                  <div>
+                    {service.categories && service.categories.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                        {service.categories.map((cat) => (
+                          <span
+                            key={cat.documentId || cat.id}
+                            className="partner-cat-pill"
+                            style={{ ...getPillColors(cat.Category_Color), marginBottom: 0 }}
+                          >
+                            {cat.Category_Name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
 
-                    <div className="partner-service-footer">
-                      <span className="partner-provider-line">
-                        Durchgeführt von: <strong>{getPartnerNames(service)}</strong> · Selbstständiges Partner-Angebot
-                      </span>
-                      <Link
-                        href={`/angebote/${service.Service_Slug}`}
-                        className="partner-detail-link"
-                      >
-                        Details &amp; Kontakt →
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
+                    <h3>{service.Service_Title}</h3>
+                    {service.Service_Short_Teaser && (
+                      <p className="partner-service-teaser">{service.Service_Short_Teaser}</p>
+                    )}
+                  </div>
+
+                  <div className="partner-service-footer">
+                    <span className="partner-provider-line">
+                      Durchgeführt von: <strong>{getPartnerNames(service)}</strong> · Selbstständiges Partner-Angebot
+                    </span>
+                    <Link
+                      href={`/angebote/${service.Service_Slug}`}
+                      className="partner-detail-link"
+                    >
+                      Details &amp; Kontakt →
+                    </Link>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
         </section>

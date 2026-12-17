@@ -16,6 +16,7 @@ async function getServices() {
     'sort[0]': 'Service_Order:asc',
     'populate[Service_Picture][populate]': '*',
     'populate[instructor][populate]': '*',
+    'populate[categories][populate]': '*',
     'pagination[pageSize]': '100',
   }).toString();
 
@@ -32,8 +33,31 @@ async function getServices() {
   }
 }
 
+async function getCategories() {
+  const query = new URLSearchParams({
+    'sort[0]': 'Category_Order:asc',
+    'pagination[pageSize]': '100',
+  }).toString();
+
+  try {
+    const res = await fetch(`${STRAPI_URL}/api/categories?${query}`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    return json.data || [];
+  } catch (e) {
+    console.error('Fehler beim Laden der Kategorien:', e);
+    return [];
+  }
+}
+
 export default async function AngebotePage() {
-  const services = await getServices();
+  // Beide API-Aufrufe laufen parallel
+  const [services, categories] = await Promise.all([
+    getServices(),
+    getCategories(),
+  ]);
 
   return (
     <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
@@ -56,7 +80,11 @@ export default async function AngebotePage() {
         </header>
 
         <Suspense fallback={<p style={{ color: 'var(--text-muted)' }}>Angebote werden geladen…</p>}>
-          <OffersExplorer services={services} strapiUrl={STRAPI_URL} />
+          <OffersExplorer
+            services={services}
+            categories={categories}
+            strapiUrl={STRAPI_URL}
+          />
         </Suspense>
       </div>
     </main>

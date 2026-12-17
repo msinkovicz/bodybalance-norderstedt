@@ -5,35 +5,38 @@ import Image from 'next/image';
 import Link from 'next/link';
 import PartnerDisclaimer from '@/components/PartnerDisclaimer';
 
-const CATEGORY_LABELS = {
-  Yoga_Bewegung: 'Yoga & Bewegung',
-  Therapie_Coaching: 'Therapie & Coaching',
-  Massagen_Wellness: 'Massagen & Wellness',
-  Tanz: 'Tanz',
-};
-
-export default function PartnerExplorer({ partners = [], strapiUrl }) {
+export default function PartnerExplorer({ partners = [], categories = [], strapiUrl }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
 
-  // Ermittelt alle Kategorien, die ein Partner über seine verknüpften Angebote abdeckt
-  const getPartnerCategories = (partner) => {
-    const cats = (partner.services || [])
-      .map((s) => s.Service_Category)
-      .filter(Boolean);
-    return [...new Set(cats)];
+  // Sammelt alle Category_Slugs, die ein Partner über seine verknüpften Angebote abdeckt
+  const getPartnerCategorySlugs = (partner) => {
+    const slugs = (partner.services || []).flatMap((service) =>
+      (service.categories || []).map((cat) => cat.Category_Slug)
+    );
+    return [...new Set(slugs)];
   };
+
+  // Nur Kategorien anzeigen, in denen es mindestens einen Partner gibt
+  const activeCategories = categories
+    .map((cat) => {
+      const count = partners.filter((p) =>
+        getPartnerCategorySlugs(p).includes(cat.Category_Slug)
+      ).length;
+      return { ...cat, count };
+    })
+    .filter((cat) => cat.count > 0);
 
   // Partner nach gewählter Kategorie filtern
   const filteredPartners = partners.filter((partner) => {
     if (selectedCategory === 'ALL') return true;
-    return getPartnerCategories(partner).includes(selectedCategory);
+    return getPartnerCategorySlugs(partner).includes(selectedCategory);
   });
 
   return (
     <div>
       <PartnerDisclaimer title="Selbstständige Partner & Praxen im Haus" />
 
-      {/* KATEGORIE-FILTER */}
+      {/* KATEGORIE-FILTER (100 % dynamisch aus Strapi) */}
       <div className="offers-filter-bar" style={{ marginBottom: '32px' }}>
         <div className="filter-pills">
           <button
@@ -44,20 +47,20 @@ export default function PartnerExplorer({ partners = [], strapiUrl }) {
             Alle Partner ({partners.length})
           </button>
 
-          {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+          {activeCategories.map((cat) => (
             <button
-              key={key}
+              key={cat.documentId || cat.id}
               type="button"
-              className={`filter-pill ${selectedCategory === key ? 'active' : ''}`}
-              onClick={() => setSelectedCategory(key)}
+              className={`filter-pill ${selectedCategory === cat.Category_Slug ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat.Category_Slug)}
             >
-              {label}
+              {cat.Category_Name} ({cat.count})
             </button>
           ))}
         </div>
       </div>
 
-      {/* 2-SPALTEN PARTNER-GRID */}
+      {/* 3-SPALTEN PARTNER-GRID */}
       {filteredPartners.length === 0 ? (
         <p className="offers-empty-note">
           In dieser Kategorie sind aktuell keine Partner hinterlegt.

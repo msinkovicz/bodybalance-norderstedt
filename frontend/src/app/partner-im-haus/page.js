@@ -14,7 +14,7 @@ async function getPartners() {
   const query = new URLSearchParams({
     'sort[0]': 'Team_Order:asc',
     'populate[Team_Picture][populate]': '*',
-    'populate[services][populate]': '*',
+    'populate[services][populate][0]': 'categories',
     'pagination[pageSize]': '100',
   }).toString();
 
@@ -22,9 +22,11 @@ async function getPartners() {
     const res = await fetch(`${STRAPI_URL}/api/teams?${query}`, {
       next: { revalidate: 60 },
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      console.error('Strapi-Fehler bei /api/teams:', res.status, await res.text());
+      return [];
+    }
     const json = await res.json();
-    // Nur selbstständige Partner (is_owner !== true)
     return (json.data || []).filter((member) => member.is_owner !== true);
   } catch (e) {
     console.error('Fehler beim Laden der Partner:', e);
@@ -32,8 +34,30 @@ async function getPartners() {
   }
 }
 
+async function getCategories() {
+  const query = new URLSearchParams({
+    'sort[0]': 'Category_Order:asc',
+    'pagination[pageSize]': '100',
+  }).toString();
+
+  try {
+    const res = await fetch(`${STRAPI_URL}/api/categories?${query}`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    return json.data || [];
+  } catch (e) {
+    console.error('Fehler beim Laden der Kategorien:', e);
+    return [];
+  }
+}
+
 export default async function PartnerImHausPage() {
-  const partners = await getPartners();
+  const [partners, categories] = await Promise.all([
+    getPartners(),
+    getCategories(),
+  ]);
 
   return (
     <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
@@ -55,7 +79,11 @@ export default async function PartnerImHausPage() {
           </p>
         </header>
 
-        <PartnerExplorer partners={partners} strapiUrl={STRAPI_URL} />
+        <PartnerExplorer
+          partners={partners}
+          categories={categories}
+          strapiUrl={STRAPI_URL}
+        />
       </div>
     </main>
   );
