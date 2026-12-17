@@ -1,6 +1,6 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
-import BackButton from '@/components/BackButton';
 import GalleryLightbox from '@/components/GalleryLightbox';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export const revalidate = 60;
@@ -60,29 +60,58 @@ export default async function GalerieDetailPage({ params }) {
   const images = Array.isArray(d.Images) ? d.Images : d.Images?.data || [];
 
   return (
-    <main style={{ paddingTop: '60px', paddingBottom: '100px' }}>
-      <div className="container">
-        <div className="back-button-wrapper" style={{ marginBottom: '40px' }}>
-          <BackButton fallbackHref={`/galerie#${d.Slug}`} label="Zurück" />
+    <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
+      <div className="container-wide">
+        {/* Zurück-Navigation */}
+        <div style={{ marginBottom: '24px' }}>
+          <Link href={`/galerie#${d.Slug}`} className="service-back-link">
+            ← Zurück zur Galerie-Übersicht
+          </Link>
         </div>
 
-        <section className="service-section-container">
-          <h1 className="full-width-title" style={{ marginBottom: '30px' }}>
-            {d.Title}
-          </h1>
+        {/* Header */}
+        <header style={{ marginBottom: '28px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+            <h1
+              style={{
+                fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+                color: 'var(--brand-ocean)',
+                margin: 0,
+                fontWeight: 700,
+              }}
+            >
+              {d.Title}
+            </h1>
+            {images.length > 0 && (
+              <span className="gallery-count-badge">
+                {images.length} {images.length === 1 ? 'Foto' : 'Fotos'}
+              </span>
+            )}
+          </div>
+        </header>
 
+        {/* Galerie-Karte */}
+        <section className="gallery-section-card">
           {d.Description && (
-            <div style={{ marginBottom: '40px' }}>
+            <div className="gallery-section-desc">
               <CustomBlocksRenderer content={d.Description} />
             </div>
           )}
 
-          <GalleryLightbox
-            images={images}
-            strapiUrl={STRAPI_URL}
-            galleryTitle={d.Title}
-            rowHeight={210}
-          />
+          {images.length === 0 ? (
+            <p className="offers-empty-note" style={{ textAlign: 'center', padding: '24px 0' }}>
+              In dieser Galerie sind aktuell noch keine Bilder hinterlegt.
+            </p>
+          ) : (
+            <div className="gallery-lightbox-wrapper">
+              <GalleryLightbox
+                images={images}
+                strapiUrl={STRAPI_URL}
+                galleryTitle={d.Title}
+                rowHeight={240}
+              />
+            </div>
+          )}
         </section>
       </div>
     </main>

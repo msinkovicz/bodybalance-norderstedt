@@ -1,4 +1,5 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
+import PartnerDisclaimer from '@/components/PartnerDisclaimer';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,6 +7,15 @@ import { notFound } from 'next/navigation';
 export const revalidate = 60;
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL;
+
+// Hilfsfunktion für die Kategorie-Pills (identisch zu OffersExplorer)
+function getPillColors(hexColor) {
+  const color = hexColor && hexColor.startsWith('#') ? hexColor : '#114D89';
+  return {
+    color,
+    backgroundColor: `${color}1A`,
+  };
+}
 
 async function getService(slug) {
   const query = new URLSearchParams({
@@ -29,7 +39,6 @@ async function getService(slug) {
   }
 }
 
-// Metadaten für die spezifische Landingpage generieren
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const service = await getService(slug);
@@ -42,7 +51,10 @@ export async function generateMetadata({ params }) {
 
   return {
     title: seo?.metaTitle || service.Service_Title || 'Angebot',
-    description: seo?.metaDescription || 'Entdecke unsere zertifizierten Gesundheitskurse bei bodybalance norderstedt.',
+    description:
+      seo?.metaDescription ||
+      service.Service_Short_Teaser ||
+      'Entdecke unsere Kurse, Massagen und Therapien bei bodybalance norderstedt.',
   };
 }
 
@@ -54,57 +66,159 @@ export default async function ServiceLandingPage({ params }) {
     notFound();
   }
 
+  const instructors = service.instructor || [];
+  const carmenInstructors = instructors.filter((t) => t.is_owner === true);
+  const partnerInstructors = instructors.filter((t) => t.is_owner !== true);
+
+  const isCarmenOffer = service.is_carmen_offer === true;
+  const hasPartnerInstructors = partnerInstructors.length > 0;
+
   return (
-    <main style={{ paddingTop: '60px' }}>
-      <div className="container">
-        {/* Zurück-Button */}
-        <div className="back-button-wrapper" style={{ marginBottom: '40px' }}>
-          <Link href={`/angebote#${service.Service_Slug}`} className="back-to-overview">
-            <span className="arrow">←</span> Zurück zur Übersicht
+    <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
+      <div className="container-wide">
+        {/* Zurück-Navigation */}
+        <div style={{ marginBottom: '24px' }}>
+          <Link href="/angebote" className="service-back-link">
+            ← Zurück zu allen Angeboten
           </Link>
         </div>
 
-        <section className="service-section-container">
-          <h1 className="full-width-title">{service.Service_Title}</h1>
+        {/* HEADER: Kategorien, Badges & Titel */}
+        <header className="service-detail-header">
+          <div className="service-detail-badges">
+            {isCarmenOffer && (
+              <span className="service-owner-badge">
+                Angebot von Carmen Sinkovicz (bodybalance)
+              </span>
+            )}
 
-          <div className="service-content-split">
-            {/* Bild-Bereich */}
-            <div className="service-image">
-              {service.Service_Picture?.url && (
+            {isCarmenOffer && hasPartnerInstructors && (
+              <span className="service-partner-badge">
+                Auch bei selbstständigen Partnern im Haus
+              </span>
+            )}
+
+            {!isCarmenOffer && (
+              <span className="service-partner-badge">
+                Selbstständiges Partner-Angebot im Haus
+              </span>
+            )}
+
+            {service.categories &&
+              service.categories.map((cat) => (
+                <span
+                  key={cat.documentId || cat.id}
+                  className="partner-cat-pill"
+                  style={{ ...getPillColors(cat.Category_Color), marginBottom: 0 }}
+                >
+                  {cat.Category_Name}
+                </span>
+              ))}
+          </div>
+
+          <h1 className="service-detail-title">{service.Service_Title}</h1>
+
+          {service.Service_Short_Teaser && (
+            <p className="service-detail-lead">{service.Service_Short_Teaser}</p>
+          )}
+        </header>
+
+        {/* HAUPTBEREICH: 2-Spalten-Grid (Inhalt links, Info/Kursleitung rechts) */}
+        <div className="service-detail-grid">
+          {/* LINKE SPALTE: Bild & Beschreibung */}
+          <div className="service-detail-main">
+            {service.Service_Picture?.url && (
+              <div className="service-detail-media">
                 <Image
                   src={`${STRAPI_URL}${service.Service_Picture.url}`}
                   alt={service.Service_Title}
-                  width={800}
-                  height={600}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  width={900}
+                  height={560}
+                  className="service-detail-img"
                   unoptimized
                 />
-              )}
+              </div>
+            )}
+
+            <div className="service-detail-prose">
+              <CustomBlocksRenderer content={service.Service_Description} />
             </div>
 
-            {/* Beschreibungs-Bereich */}
-            <div className="service-text">
-              <CustomBlocksRenderer content={service.Service_Description} />
+            {/* Rechtlicher Hinweis, wenn Partner dieses Angebot (mit) durchführen */}
+            {(!isCarmenOffer || hasPartnerInstructors) && (
+              <div style={{ marginTop: '36px' }}>
+                <PartnerDisclaimer
+                  title="Hinweis zur Durchführung & Anmeldung"
+                  compact
+                />
+              </div>
+            )}
+          </div>
 
-              {/* Kursleiter-Liste */}
-              {service.instructor && service.instructor.length > 0 && (
-                <div className="instructor-list" style={{ marginTop: '30px' }}>
-                  <h2 style={{ fontSize: '1.1rem', marginTop: 0 }}>Deine Kursleiter:</h2>
-                  <ul style={{ listStyle: 'none', padding: 0 }}>
-                    {service.instructor.map((teacher) => (
-                      <li key={teacher.documentId || teacher.id} style={{ marginBottom: '10px' }}>
-                        <Link href={`/team/${teacher.Team_Slug}`} className="instructor-link">
-                          {teacher.Team_Name}
-                          <span className="arrow"> →</span>
+          {/* RECHTE SPALTE: Sticky Info-Box & Kursleitung */}
+          <aside className="service-detail-sidebar">
+            <div className={`service-info-card ${isCarmenOffer ? 'info-card-carmen' : 'info-card-partner'}`}>
+              {service.Service_Meta && (
+                <div className="service-info-meta">
+                  <span className="service-info-label">Auf einen Blick</span>
+                  <p>{service.Service_Meta}</p>
+                </div>
+              )}
+
+              {/* Kursleitung */}
+              {instructors.length > 0 && (
+                <div className="service-info-instructors">
+                  <span className="service-info-label">
+                    {instructors.length === 1 ? 'Deine Kursleitung' : 'Deine Kursleiter:innen'}
+                  </span>
+
+                  <ul className="service-instructor-list">
+                    {/* Carmen immer zuerst anzeigen, falls sie dabei ist */}
+                    {carmenInstructors.map((teacher) => (
+                      <li key={teacher.documentId || teacher.id}>
+                        <Link href="/ueber-carmen" className="service-instructor-item is-carmen">
+                          <div>
+                            <strong>{teacher.Team_Name}</strong>
+                            <small>Inhaberin · bodybalance</small>
+                          </div>
+                          <span className="arrow">→</span>
+                        </Link>
+                      </li>
+                    ))}
+
+                    {/* Selbstständige Partner */}
+                    {partnerInstructors.map((teacher) => (
+                      <li key={teacher.documentId || teacher.id}>
+                        <Link
+                          href={`/partner-im-haus/${teacher.Team_Slug}`}
+                          className="service-instructor-item"
+                        >
+                          <div>
+                            <strong>{teacher.Team_Name}</strong>
+                            <small>Selbstständige:r Partner:in</small>
+                          </div>
+                          <span className="arrow">→</span>
                         </Link>
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
+
+              {/* Call-to-Action Buttons */}
+              <div className="service-info-actions">
+                <Link href="/kursplan" className="service-cta-primary">
+                  Termine im Kursplan ansehen
+                </Link>
+                {isCarmenOffer && (
+                  <Link href="/kontakt" className="service-cta-secondary">
+                    {service.Service_CTA_Label || 'Direkt bei Carmen anfragen'}
+                  </Link>
+                )}
+              </div>
             </div>
-          </div>
-        </section>
+          </aside>
+        </div>
       </div>
     </main>
   );

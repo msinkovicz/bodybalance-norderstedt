@@ -8,7 +8,8 @@ const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL;
 
 export const metadata = {
   title: 'Galerie',
-  description: 'Einblicke in unsere Räumlichkeiten, Kurse und Veranstaltungen bei bodybalance norderstedt.',
+  description:
+    'Einblicke in unsere Räumlichkeiten, Kurse und Veranstaltungen bei bodybalance norderstedt.',
 };
 
 async function getGalleries() {
@@ -39,29 +40,58 @@ export default async function GaleriePage() {
   const galleries = await getGalleries();
 
   return (
-    <main style={{ paddingTop: '60px', paddingBottom: '100px' }}>
-      <div className="container">
-        <header style={{ padding: '60px 0', textAlign: 'center' }}>
-          <h1 style={{ fontSize: '3.5rem', color: 'var(--primary-color)' }}>
-            Galerie
-          </h1>
-          <div
+    <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
+      <div className="container-wide">
+        <header style={{ marginBottom: '28px' }}>
+          <h1
             style={{
-              width: '60px',
-              height: '4px',
-              backgroundColor: 'var(--accent-color)',
-              margin: '20px auto 0',
-              borderRadius: '2px',
+              fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+              color: 'var(--brand-ocean)',
+              margin: '0 0 10px 0',
+              fontWeight: 700,
             }}
-          />
+          >
+            Galerie &amp; Eindrücke
+          </h1>
+          <p
+            style={{
+              color: 'var(--text-muted)',
+              fontSize: '1.05rem',
+              margin: 0,
+              maxWidth: '720px',
+            }}
+          >
+            Einblicke in unsere Räumlichkeiten, Kurse und besonderen Momente bei bodybalance
+            Norderstedt.
+          </p>
         </header>
 
+        {/* Dynamische Sprungmarken-Pills (nur wenn mehrere Galerien existieren) */}
+        {galleries.length > 1 && (
+          <nav className="gallery-jump-nav" aria-label="Galerie-Bereiche">
+            {galleries.map((item) => {
+              const d = item.attributes || item;
+              const images = Array.isArray(d.Images) ? d.Images : d.Images?.data || [];
+              return (
+                <a
+                  key={item.documentId || item.id}
+                  href={`#${d.Slug}`}
+                  className="filter-pill"
+                  style={{ textDecoration: 'none' }}
+                >
+                  {d.Title} ({images.length})
+                </a>
+              );
+            })}
+          </nav>
+        )}
+
         {galleries.length === 0 ? (
-          <p style={{ textAlign: 'center', opacity: 0.7, padding: '40px 0' }}>
+          <p className="offers-empty-note" style={{ textAlign: 'center', padding: '40px 0' }}>
             Aktuell sind noch keine Galerien veröffentlicht.
           </p>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '70px' }}>
+          <div className="gallery-sections-stack">
             {galleries.map((item) => {
               const d = item.attributes || item;
               const images = Array.isArray(d.Images) ? d.Images : d.Images?.data || [];
@@ -70,28 +100,40 @@ export default async function GaleriePage() {
                 <section
                   key={item.documentId || item.id}
                   id={d.Slug}
-                  className="service-section-container"
-                  style={{ scrollMarginTop: '120px', borderBottom: '1px solid #eee', paddingBottom: '50px' }}
+                  className="gallery-section-card"
                 >
-                  <h2 className="full-width-title">
-                    <Link href={`/galerie/${d.Slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                      {d.Title}
+                  <div className="gallery-section-header">
+                    <div>
+                      <h2 className="gallery-section-title">
+                        <Link href={`/galerie/${d.Slug}`}>{d.Title}</Link>
+                      </h2>
+                      {images.length > 0 && (
+                        <span className="gallery-count-badge">
+                          {images.length} {images.length === 1 ? 'Foto' : 'Fotos'}
+                        </span>
+                      )}
+                    </div>
+
+                    <Link href={`/galerie/${d.Slug}`} className="gallery-detail-link">
+                      Einzelansicht →
                     </Link>
-                  </h2>
+                  </div>
 
                   {d.Description && (
-                    <div style={{ marginBottom: '30px' }}>
+                    <div className="gallery-section-desc">
                       <CustomBlocksRenderer content={d.Description} />
                     </div>
                   )}
 
                   {images.length > 0 && (
-                    <GalleryLightbox
-                      images={images}
-                      strapiUrl={STRAPI_URL}
-                      galleryTitle={d.Title}
-                      rowHeight={210}
-                    />
+                    <div className="gallery-lightbox-wrapper">
+                      <GalleryLightbox
+                        images={images}
+                        strapiUrl={STRAPI_URL}
+                        galleryTitle={d.Title}
+                        rowHeight={220}
+                      />
+                    </div>
                   )}
                 </section>
               );
