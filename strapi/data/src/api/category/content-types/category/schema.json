@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "categories",
+  "info": {
+    "singularName": "category",
+    "pluralName": "categories",
+    "displayName": "Category"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Category_Name": {
+      "type": "string",
+      "required": true
+    },
+    "Category_Slug": {
+      "type": "uid",
+      "targetField": "Category_Name",
+      "required": true
+    },
+    "Category_Order": {
+      "type": "integer"
+    },
+    "Category_Color": {
+      "type": "string"
+    },
+    "services": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::service.service",
+      "inversedBy": "categories"
+    }
+  }
+}

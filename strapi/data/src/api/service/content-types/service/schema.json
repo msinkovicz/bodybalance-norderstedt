@@ -52,25 +52,17 @@
       "type": "boolean",
       "default": false
     },
-    "Service_Category": {
-      "type": "enumeration",
-      "enum": [
-        "Yoga",
-        "Shiatsu",
-        "Ayurveda",
-        "Massage",
-        "Therapie",
-        "Coaching",
-        "Wellness",
-        "Spirituelle Angebote",
-        "Tanz"
-      ]
-    },
     "Service_Meta": {
       "type": "string"
     },
     "Service_CTA_Label": {
       "type": "string"
+    },
+    "categories": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::category.category",
+      "mappedBy": "services"
     }
   }
 }
