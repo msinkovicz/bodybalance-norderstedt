@@ -1,4 +1,5 @@
 import WeeklySchedule from '@/components/WeeklySchedule';
+import PartnerDisclaimer from '@/components/PartnerDisclaimer';
 
 export const revalidate = 60;
 
@@ -66,20 +67,31 @@ export default async function KursplanPage() {
   const scheduleEntries = await getSchedule();
 
   return (
-    <main style={{ paddingTop: '100px', minHeight: '100vh' }}>
-      <div className="container">
-        <header style={{ marginBottom: '40px', textAlign: 'center' }}>
-          <h1 className="full-width-title">Kursplan</h1>
+    <main style={{ paddingTop: '110px', paddingBottom: '80px', minHeight: '100vh' }}>
+      <div className="container-wide">
+        <header style={{ marginBottom: '24px' }}>
+          <h1
+            style={{
+              fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+              color: 'var(--brand-ocean)',
+              margin: '0 0 10px 0',
+              fontWeight: 700,
+            }}
+          >
+            Aktueller Kursplan
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', margin: 0, maxWidth: '720px' }}>
+            Alle wöchentlichen Kurse im Überblick – wähle einfach deinen Wunschtag aus.
+          </p>
         </header>
 
-        <p style={{ textAlign: 'left', marginBottom: '30px' }}>
-          Bitte beachte, dass alle Kursleiterinnen und Kursleiter selbstständig ihre Kurse verwalten.
-          Wenn Du Informationen zu einem bestimmten Kurs benötigst, wende Dich bitte direkt an die Kursleitung.
-          Die Kontaktdaten findest du, wenn du dem Link mit dem Kursleitungsnamen folgst. Vielen Dank für dein Verständnis!
-        </p>
+        <PartnerDisclaimer
+          title="Hinweis zu Kursanmeldungen"
+          compact
+        />
 
         {scheduleEntries.length === 0 ? (
-          <p style={{ textAlign: 'center', opacity: 0.7, padding: '40px 0' }}>
+          <p className="offers-empty-note" style={{ textAlign: 'center', padding: '40px 0' }}>
             Aktuell sind keine Kurse eingetragen.
           </p>
         ) : (
