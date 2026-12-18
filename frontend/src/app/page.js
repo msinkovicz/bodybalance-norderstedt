@@ -1,11 +1,34 @@
 import Image from 'next/image';
-import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
 import Link from 'next/link';
 import NewsSlider from '@/components/NewsSlider';
 
 export const revalidate = 60;
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL;
+
+// Die vier Marken-Säulen (aus dem Brand-Guide)
+const PILLARS = [
+  {
+    title: 'Gesundheit',
+    text: 'Zertifizierte Präventionskurse und ganzheitliche Begleitung für dein Wohlbefinden.',
+    accent: 'purple',
+  },
+  {
+    title: 'Bewegung',
+    text: 'Hatha Yoga, Vinyasa Flows, Yin Yoga, Aerial Yoga und freier Tanz.',
+    accent: 'blue',
+  },
+  {
+    title: 'Achtsamkeit',
+    text: 'Raum zum Innehalten, tiefen Durchatmen und bewussten Ankommen.',
+    accent: 'purple',
+  },
+  {
+    title: 'Balance',
+    text: 'Harmonie für Körper, Geist und Nervensystem mitten im Alltag.',
+    accent: 'blue',
+  },
+];
 
 // 1. Daten-Abrufe
 async function getHomepageData() {
@@ -75,6 +98,25 @@ async function getLatestNews() {
   }
 }
 
+// Hilfsfunktion: Strapi-Bild-URL sicher auslesen (unterstützt v4 & v5 Struktur)
+function getMediaUrl(media) {
+  const url = media?.url || media?.data?.attributes?.url || media?.data?.url;
+  if (!url) return null;
+  return url.startsWith('http') ? url : `${STRAPI_URL}${url}`;
+}
+
+// Hilfsfunktion: Datum lesbar auf Deutsch formatieren
+function formatDate(dateString) {
+  if (!dateString) return null;
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('de-DE', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
 // 2. Metadaten Generierung
 export async function generateMetadata() {
   const data = await getHomepageData();
@@ -104,7 +146,7 @@ export default async function HomePage() {
   if (!data) {
     return (
       <main style={{ paddingTop: '120px' }}>
-        <div className="container">
+        <div className="container-wide">
           <p style={{ textAlign: 'center', opacity: 0.7, padding: '40px 0' }}>
             Aktuell konnten die Inhalte der Startseite nicht geladen werden. Bitte versuche es später noch einmal.
           </p>
@@ -113,118 +155,256 @@ export default async function HomePage() {
     );
   }
 
+  // Angebote aufteilen für dynamische Zähler & Vorschaubilder
+  const carmenServices = services.filter((s) => (s.attributes || s).is_carmen_offer === true);
+  const partnerServices = services.filter((s) => (s.attributes || s).is_carmen_offer !== true);
+
+  const carmenPreviewImg =
+    getMediaUrl(data.path_carmen_image) ||
+    getMediaUrl(
+      carmenServices.find((s) => getMediaUrl((s.attributes || s).Service_Picture))?.Service_Picture
+    );
+
+  const partnerPreviewImg =
+    getMediaUrl(data.path_partner_image) ||
+    getMediaUrl(
+      partnerServices.find((s) => getMediaUrl((s.attributes || s).Service_Picture))?.Service_Picture
+    );
+
+  // Einzelner News-Beitrag für die adaptive Highlight-Karte
+  const singleNews = news.length === 1 ? news[0].attributes || news[0] : null;
+  const singleNewsImg = singleNews
+    ? getMediaUrl(singleNews.Image || singleNews.News_Picture || singleNews.Cover)
+    : null;
+  const singleNewsSlug = singleNews?.Slug || singleNews?.News_Slug;
+
   return (
     <main>
-      {/* HERO SECTION */}
-      <section
-        className="hero"
-        style={{
-          background:
-            'linear-gradient(180deg, var(--hero-gradient-top) 0%, var(--hero-gradient-bottom) 100%)',
-          color: 'white',
-          padding: '120px 0 100px 0',
-          textAlign: 'center',
-        }}
-      >
-        <div
-          className="container"
-          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px' }}
-        >
-          <h1 style={{ fontSize: 'clamp(2.5rem, 8vw, 4rem)', maxWidth: '900px', lineHeight: '1.1' }}>
-            {data.hero_title}
-          </h1>
-          <div style={{ width: '100%', maxWidth: '400px' }}>
-            {data.hero_image?.url && (
+      {/* 1. ATMOSPHÄRISCHER HERO */}
+      <section className="home-hero">
+        <div className="container-wide home-hero-grid">
+          <div className="home-hero-content">
+            <span className="home-hero-eyebrow">bodybalance Norderstedt</span>
+            <h1 className="home-hero-title">{data.hero_title}</h1>
+            {data.hero_subtitle && (
+              <p className="home-hero-subtitle">{data.hero_subtitle}</p>
+            )}
+            <div className="home-hero-actions">
+              <Link href="/kursplan" className="home-btn-primary">
+                Zum aktuellen Kursplan
+              </Link>
+              <Link href="/angebote" className="home-btn-ghost">
+                Alle Angebote entdecken
+              </Link>
+            </div>
+          </div>
+
+          {data.hero_image?.url && (
+            <div className="home-hero-media">
               <Image
                 src={`${STRAPI_URL}${data.hero_image.url}`}
                 alt={data.hero_title || 'bodybalance norderstedt'}
-                width={600}
-                height={600}
+                width={640}
+                height={480}
                 priority
-                style={{
-                  borderRadius: '16px',
-                  width: '100%',
-                  height: 'auto',
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.15)',
-                }}
+                className="home-hero-img"
                 unoptimized
               />
-            )}
-          </div>
-          <p style={{ fontSize: '1.4rem', maxWidth: '700px', opacity: 0.95, lineHeight: '1.6' }}>
-            {data.hero_subtitle}
-          </p>
-        </div>
-      </section>
-
-      {/* ABOUT SECTION */}
-      <section style={{ padding: '80px 0', backgroundColor: '#ffffff' }}>
-        <div className="container">
-          <h2 style={{ fontSize: '2.5rem', marginBottom: '30px', color: 'var(--primary-color)' }}>
-            {data.section_about_headline}
-          </h2>
-          <div className="about-text">
-            {data.section_about_text ? (
-              <CustomBlocksRenderer content={data.section_about_text} />
-            ) : (
-              <p>Inhalt folgt...</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* NEWS SLIDER */}
-      <NewsSlider news={news} strapiUrl={STRAPI_URL} />
-
-      {/* CTA SECTION */}
-      <div className="cta-container" style={{ marginTop: '40px' }}>
-        <Link href="/kursplan" className="cta-button">
-          Zum aktuellen Wochenplan
-          <span className="icon">🗓️</span>
-        </Link>
-      </div>
-
-      {/* SERVICES SECTION */}
-      <section className="container" style={{ padding: '80px 0' }}>
-        <h2 style={{ fontSize: '2.5rem', marginBottom: '30px', color: 'var(--primary-color)' }}>
-          Unsere Angebote
-        </h2>
-        <div className="services-grid" style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-          {services.length > 0 ? (
-            services.map((service) => (
-              <div
-                key={service.documentId || service.id}
-                className="service-card"
-                style={{
-                  border: '1px solid #eee',
-                  padding: '30px',
-                  borderRadius: '12px',
-                  flex: '1 1 300px',
-                  backgroundColor: 'var(--card-bg, #f9f9f9)',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-                }}
-              >
-                <h3 style={{ color: 'var(--primary-color)', marginBottom: '15px' }}>
-                  {service.Service_Title}
-                </h3>
-                <p style={{ marginBottom: '20px', lineHeight: '1.5' }}>
-                  {service.Service_Short_Teaser}
-                </p>
-                <Link
-                  href={`/angebote#${service.Service_Slug}`}
-                  style={{ fontWeight: '600', color: 'var(--accent-color, #3b82f6)' }}
-                >
-                  Mehr erfahren →
-                </Link>
-              </div>
-            ))
-          ) : (
-            <p>Momentan sind keine Services in Strapi veröffentlicht.</p>
+            </div>
           )}
         </div>
       </section>
 
-      {/* CSS für saubere Hover-Effekte auf den Pfeilen & Ausblenden der Scrollbar */}
+      {/* 2. DIE 4 SÄULEN (ORIENTIERUNG) */}
+      <section className="home-section home-pillars-section">
+        <div className="container-wide">
+          <div className="home-center-header">
+            <h2 className="home-section-title">
+              {data.section_about_headline || 'Ganzheitlich. Achtsam. Professionell.'}
+            </h2>
+            <p className="home-section-lead">
+              Die vier Säulen bei bodybalance Norderstedt
+            </p>
+          </div>
+
+          <div className="home-pillars-grid">
+            {PILLARS.map((pillar) => (
+              <div
+                key={pillar.title}
+                className={`home-pillar-card pillar-${pillar.accent}`}
+              >
+                <h3>{pillar.title}</h3>
+                <p>{pillar.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. ZWEI WEGE BEI BODYBALANCE (ERSETZT DIE 29-KARTEN-LISTE) */}
+      <section className="home-section home-paths-section">
+        <div className="container-wide">
+          <div className="home-center-header">
+            <h2 className="home-section-title">Zwei Wege bei bodybalance</h2>
+            <p className="home-section-lead">
+              Ob direkt bei Gründerin Carmen Sinkovicz oder bei unseren selbstständigen Partnern im Haus.
+            </p>
+          </div>
+
+          <div className="home-paths-grid">
+            {/* KARTE LINKS: CARMEN */}
+            <article className="home-path-card path-carmen">
+              <div className="home-path-media">
+                {carmenPreviewImg ? (
+                  <Image
+                    src={carmenPreviewImg}
+                    alt="Angebote von Carmen Sinkovicz"
+                    width={640}
+                    height={360}
+                    className="home-path-img"
+                    unoptimized
+                  />
+                ) : (
+                  <div className="home-path-placeholder path-placeholder-carmen" />
+                )}
+                <span className="home-path-badge badge-carmen">
+                  bodybalance · Carmen Sinkovicz
+                </span>
+              </div>
+
+              <div className="home-path-body">
+                <h3>Angebote von Carmen Sinkovicz</h3>
+                <p>
+                  ZPP-krankenkassenzertifizierte Hatha-Yoga-Kurse, Präventionskurse,
+                  Ayurveda, Shiatsu, Massagen &amp; ganzheitliches Coaching.
+                </p>
+                <div className="home-path-footer">
+                  <Link href="/angebote" className="home-path-btn btn-carmen">
+                    Carmens Angebote entdecken →
+                  </Link>
+                  <Link href="/ueber-carmen" className="home-path-sublink">
+                    Über Carmen
+                  </Link>
+                </div>
+              </div>
+            </article>
+
+            {/* KARTE RECHTS: PARTNER IM HAUS */}
+            <article className="home-path-card path-partner">
+              <div className="home-path-media">
+                {partnerPreviewImg ? (
+                  <Image
+                    src={partnerPreviewImg}
+                    alt="Selbstständige Partner im Haus"
+                    width={640}
+                    height={360}
+                    className="home-path-img"
+                    unoptimized
+                  />
+                ) : (
+                  <div className="home-path-placeholder path-placeholder-partner" />
+                )}
+                <span className="home-path-badge badge-partner">
+                  Selbstständige Partner im Haus
+                </span>
+              </div>
+
+              <div className="home-path-body">
+                <h3>Selbstständige Partner im Haus</h3>
+                <p>
+                  Yin Yoga &amp; Klang, Aerial Yoga, Yoga für Senioren, Salsa &amp; Bachata,
+                  Paarkurse und therapeutische Angebote unserer Partner
+                  {partnerServices.length > 0 ? ` (${partnerServices.length} Angebote)` : ''}.
+                </p>
+                <div className="home-path-footer">
+                  <Link href="/angebote" className="home-path-btn btn-partner">
+                    Alle Partner &amp; Kurse ansehen →
+                  </Link>
+                  <Link href="/partner-im-haus" className="home-path-sublink">
+                    Partner kennenlernen
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. AKTUELLES (ADAPTIV: 1 BEITRAG = HIGHLIGHT-KARTE, 2+ = SLIDER) */}
+      {news.length === 1 && singleNews && (
+        <section className="home-section home-news-single-section">
+          <div className="container-wide">
+            <div className="home-news-header">
+              <h2 className="home-section-title" style={{ marginBottom: 0 }}>
+                Aktuelles
+              </h2>
+              <Link href="/aktuelles" className="home-section-all-link">
+                Alle Beiträge →
+              </Link>
+            </div>
+
+            <article className={`home-news-highlight ${singleNewsImg ? 'has-image' : ''}`}>
+              {singleNewsImg && (
+                <div className="home-news-highlight-media">
+                  <Image
+                    src={singleNewsImg}
+                    alt={singleNews.Title || 'Aktuelles'}
+                    width={520}
+                    height={320}
+                    className="home-news-highlight-img"
+                    unoptimized
+                  />
+                </div>
+              )}
+
+              <div className="home-news-highlight-body">
+                <div className="home-news-meta">
+                  {formatDate(singleNews.Date || singleNews.publishedAt) && (
+                    <span>{formatDate(singleNews.Date || singleNews.publishedAt)}</span>
+                  )}
+                </div>
+                <h3>{singleNews.Title}</h3>
+                {singleNews.Teaser && <p>{singleNews.Teaser}</p>}
+                {singleNewsSlug && (
+                  <Link
+                    href={`/aktuelles/${singleNewsSlug}`}
+                    className="home-service-link"
+                  >
+                    Weiterlesen →
+                  </Link>
+                )}
+              </div>
+            </article>
+          </div>
+        </section>
+      )}
+
+      {news.length > 1 && (
+        <section className="home-news-wrapper">
+          <NewsSlider news={news} strapiUrl={STRAPI_URL} />
+        </section>
+      )}
+
+      {/* 5. ABSCHLUSS-CTA */}
+      <section className="home-cta-band">
+        <div className="container-wide">
+          <div className="home-cta-box-centered">
+            <h2 className="home-cta-title">Bereit für deine Auszeit?</h2>
+            <p className="home-cta-text">
+              Finde deinen passenden Kurs im Wochenplan oder nimm ganz unverbindlich Kontakt zu uns auf.
+            </p>
+            <div className="home-cta-actions">
+              <Link href="/kursplan" className="service-cta-primary">
+                Zum Wochenplan
+              </Link>
+              <Link href="/kontakt" className="service-cta-secondary">
+                Kontakt aufnehmen
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <style
         dangerouslySetInnerHTML={{
           __html: `

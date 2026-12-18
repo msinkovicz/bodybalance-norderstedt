@@ -151,7 +151,7 @@ export default function OffersExplorer({ services = [], categories = [], strapiU
                       href={`/angebote/${service.Service_Slug}`}
                       className="carmen-card-btn"
                     >
-                      {service.Service_CTA_Label || 'Details & Termin'}
+                      {service.Service_CTA_Label || 'Details'}
                     </Link>
                   </div>
                 </article>
@@ -203,7 +203,7 @@ export default function OffersExplorer({ services = [], categories = [], strapiU
                       href={`/angebote/${service.Service_Slug}`}
                       className="partner-detail-link"
                     >
-                      Details &amp; Kontakt →
+                      Details →
                     </Link>
                   </div>
                 </article>
