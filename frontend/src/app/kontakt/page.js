@@ -1,5 +1,6 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
 import TwoClickMap from '@/components/TwoClickMap';
+import Link from 'next/link';
 
 export const revalidate = 60;
 
@@ -45,9 +46,9 @@ export default async function KontaktPage() {
 
   if (!data) {
     return (
-      <main style={{ paddingTop: '80px' }}>
-        <div className="container">
-          <p style={{ textAlign: 'center', opacity: 0.7, padding: '40px 0' }}>
+      <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
+        <div className="container-wide">
+          <p className="offers-empty-note" style={{ textAlign: 'center', padding: '40px 0' }}>
             Aktuell konnten keine Kontaktdaten geladen werden. Bitte versuche es später noch einmal.
           </p>
         </div>
@@ -56,67 +57,106 @@ export default async function KontaktPage() {
   }
 
   return (
-    <main style={{ paddingTop: '80px' }}>
-      <div className="container">
-        <header style={{ marginBottom: '60px' }}>
-          <h1 className="full-width-title">Kontakt</h1>
+    <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
+      <div className="container-wide">
+        <header style={{ marginBottom: '36px' }}>
+          <h1
+            style={{
+              fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+              color: 'var(--brand-ocean)',
+              margin: '0 0 10px 0',
+              fontWeight: 700,
+            }}
+          >
+            Kontakt &amp; Anfahrt
+          </h1>
+          <p
+            style={{
+              color: 'var(--text-muted)',
+              fontSize: '1.05rem',
+              margin: 0,
+              maxWidth: '720px',
+            }}
+          >
+            Du hast Fragen zu unseren Kursen, Präventionsangeboten oder dem Studio? Wir freuen uns
+            auf deine Nachricht oder deinen Anruf.
+          </p>
         </header>
 
-        <div className="contact-split">
-          <div className="contact-info">
-            <div className="info-block">
-              <h2>Deine Ansprechperson</h2>
-              <p>{data.Contact_Person}</p>
-            </div>
+        <div className="contact-grid">
+          {/* LINKE SPALTE: DIREKTER KONTAKT ZU CARMEN + PARTNER-HINWEIS */}
+          <div className="contact-column">
+            <section className="contact-card contact-card-carmen">
+              <span className="contact-badge-carmen">bodybalance · Studio-Leitung</span>
+              <h2 className="contact-card-title">Deine Ansprechperson</h2>
 
-            <div className="info-block">
-              {data.Phone_Number && (
-                <>
-                  <h3>Telefon</h3>
+              {data.Contact_Person && (
+                <p className="contact-person-name">{data.Contact_Person}</p>
+              )}
+
+              <div className="contact-methods">
+                {data.Phone_Number && (
                   <a
                     href={`tel:${data.Phone_Number.replace(/\s+/g, '')}`}
-                    className="cta-link"
+                    className="contact-method-item"
                   >
-                    {data.Phone_Number}
+                    <span className="contact-method-label">Telefon</span>
+                    <span className="contact-method-value">{data.Phone_Number}</span>
                   </a>
-                  <br />
-                </>
-              )}
-              {data.Email_Address && (
-                <>
-                  <h3>E-Mail</h3>
-                  <a href={`mailto:${data.Email_Address}`} className="cta-link">
-                    {data.Email_Address}
-                  </a>
-                </>
-              )}
-            </div>
+                )}
 
-            <div className="info-block">
-              <h3>Anfahrt</h3>
-              {data.Directions_Text ? (
-                <div className="rich-text-container">
-                  <CustomBlocksRenderer content={data.Directions_Text} />
-                </div>
-              ) : (
-                <p>Anfahrt folgt...</p>
-              )}
-            </div>
+                {data.Email_Address && (
+                  <a
+                    href={`mailto:${data.Email_Address}`}
+                    className="contact-method-item"
+                  >
+                    <span className="contact-method-label">E-Mail</span>
+                    <span className="contact-method-value">{data.Email_Address}</span>
+                  </a>
+                )}
+              </div>
+            </section>
+
+            {/* HINWEIS FÜR SELBSTSTÄNDIGE PARTNER */}
+            <aside className="contact-partner-note">
+              <h3>Anfrage an einen Partner im Haus?</h3>
+              <p>
+                Unsere selbstständigen Partner:innen organisieren ihre Kurse und Termine
+                eigenverantwortlich. Die jeweiligen Kontaktdaten findest du direkt auf den
+                Partner-Profilen.
+              </p>
+              <Link href="/partner-im-haus" className="contact-partner-link">
+                Zu den Partnern im Haus →
+              </Link>
+            </aside>
           </div>
 
-          <div className="contact-map-side">
-            <div className="address-box">
-              <h2>Unsere Adresse</h2>
-              {data.Adress_Line ? (
-                <p style={{ whiteSpace: 'pre-line', lineHeight: '1.8' }}>
-                  {data.Adress_Line}
-                </p>
-              ) : (
-                <p>Adresse folgt...</p>
-              )}
-            </div>
+          {/* RECHTE SPALTE: ADRESSE, KARTE & ANFAHRT */}
+          <div className="contact-column">
+            <section className="contact-card contact-card-location">
+              <h2 className="contact-card-title">Studio-Adresse &amp; Karte</h2>
 
-            {data.Maps_Link && <TwoClickMap googleMapsUrl={data.Maps_Link} />}
+              {data.Adress_Line ? (
+                <p className="contact-address-text">{data.Adress_Line}</p>
+              ) : (
+                <p className="contact-address-text">Adresse folgt...</p>
+              )}
+
+              {data.Maps_Link && (
+                <div className="contact-map-wrapper">
+                  <TwoClickMap googleMapsUrl={data.Maps_Link} />
+                </div>
+              )}
+
+              {data.Directions_Text && (
+                <div className="contact-directions">
+                  <h3>Anfahrt &amp; Parken</h3>
+                  <div className="news-article-prose">
+                    <CustomBlocksRenderer content={data.Directions_Text} />
+                  </div>
+                </div>
+              )}
+            </section>
           </div>
         </div>
       </div>

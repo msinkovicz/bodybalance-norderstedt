@@ -2375,3 +2375,167 @@ background-color: var(--accent-color);
   background-color: #EBF4FA;
   color: var(--brand-flow-dark);
 }
+
+
+/* --- KONTAKT (/kontakt) --- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.contact-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.contact-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-top-width: 4px;
+  border-radius: var(--radius-lg, 16px);
+  padding: 28px 32px;
+  box-shadow: 0 6px 20px rgba(14, 53, 96, 0.05);
+}
+
+.contact-card-carmen {
+  border-top-color: var(--primary-color);
+}
+
+.contact-card-location {
+  border-top-color: var(--brand-ocean);
+}
+
+.contact-badge-carmen {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background-color: #F3EDF7;
+  color: var(--primary-color);
+  margin-bottom: 14px;
+}
+
+.contact-card-title {
+  font-size: 1.45rem;
+  color: var(--brand-ocean);
+  margin: 0 0 12px 0;
+  font-weight: 700;
+}
+
+.contact-person-name {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0 0 22px 0;
+}
+
+.contact-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-method-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md, 12px);
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.contact-method-item:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+}
+
+.contact-method-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.contact-method-value {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  word-break: break-word;
+}
+
+/* Partner-Hinweisbox */
+.contact-partner-note {
+  background-color: #F4F9FC;
+  border: 1px solid #D7E6F2;
+  border-left: 4px solid var(--brand-flow-dark);
+  border-radius: var(--radius-md, 12px);
+  padding: 22px 24px;
+}
+
+.contact-partner-note h3 {
+  font-size: 1.08rem;
+  color: var(--brand-ocean);
+  margin: 0 0 8px 0;
+}
+
+.contact-partner-note p {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0 0 14px 0;
+}
+
+.contact-partner-link {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--brand-flow-dark);
+  text-decoration: none;
+}
+
+.contact-partner-link:hover {
+  text-decoration: underline;
+}
+
+/* Adresse, Karte & Anfahrt */
+.contact-address-text {
+  white-space: pre-line;
+  line-height: 1.7;
+  font-size: 1rem;
+  color: var(--text-color);
+  margin: 0 0 20px 0;
+}
+
+.contact-map-wrapper {
+  margin-bottom: 24px;
+  border-radius: var(--radius-md, 12px);
+  overflow: hidden;
+}
+
+.contact-directions {
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.contact-directions h3 {
+  font-size: 1.12rem;
+  color: var(--brand-ocean);
+  margin: 0 0 10px 0;
+}
+
+@media (max-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-card {
+    padding: 22px;
+  }
+}
