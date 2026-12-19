@@ -9,7 +9,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
 
   // Header-Schatten beim Scrollen aktivieren
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function Navbar() {
   // Hilfsfunktion: schließt alle Menüs nach einem Klick
   const closeAll = () => {
     setIsOpen(false);
-    setIsDropdownOpen(false);
+    setOpenDropdown(null);
   };
 
   // Prüft, ob ein Link gerade aktiv ist
@@ -35,7 +35,7 @@ export default function Navbar() {
   return (
     <header className={`main-header ${isScrolled ? 'header-scrolled' : ''}`}>
       <div className="container-wide header-flex">
-        
+
         {/* LOGO LINKS */}
         <Link href="/" className="logo-link" onClick={closeAll}>
           <Image
@@ -68,19 +68,21 @@ export default function Navbar() {
           {/* DROPDOWN FÜR ANGEBOTE */}
           <div
             className="nav-dropdown"
-            onMouseEnter={() => setIsDropdownOpen(true)}
-            onMouseLeave={() => setIsDropdownOpen(false)}
+            onMouseEnter={() => setOpenDropdown('angebote')}
+            onMouseLeave={() => setOpenDropdown(null)}
           >
             <button
               type="button"
               className={`nav-item nav-dropdown-trigger ${isActive('/angebote') ? 'active' : ''}`}
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              aria-expanded={isDropdownOpen}
+              onClick={() =>
+                setOpenDropdown(openDropdown === 'angebote' ? null : 'angebote')
+              }
+              aria-expanded={openDropdown === 'angebote'}
             >
               Angebote <span className="dropdown-arrow">▾</span>
             </button>
 
-            {isDropdownOpen && (
+            {openDropdown === 'angebote' && (
               <div className="nav-dropdown-menu">
                 <Link href="/angebote" onClick={closeAll} className="dropdown-link">
                   → Alle Angebote im Überblick
@@ -103,13 +105,36 @@ export default function Navbar() {
             )}
           </div>
 
-          <Link
-            href="/ueber-carmen"
-            className={`nav-item ${isActive('/ueber-carmen') ? 'active' : ''}`}
-            onClick={closeAll}
+          {/* DROPDOWN FÜR ÜBER CARMEN & STUDIO (+ GALERIE) */}
+          <div
+            className="nav-dropdown"
+            onMouseEnter={() => setOpenDropdown('studio')}
+            onMouseLeave={() => setOpenDropdown(null)}
           >
-            Über Carmen &amp; Studio
-          </Link>
+            <button
+              type="button"
+              className={`nav-item nav-dropdown-trigger ${
+                isActive('/ueber-carmen') || isActive('/galerie') ? 'active' : ''
+              }`}
+              onClick={() =>
+                setOpenDropdown(openDropdown === 'studio' ? null : 'studio')
+              }
+              aria-expanded={openDropdown === 'studio'}
+            >
+              Über Carmen &amp; Studio <span className="dropdown-arrow">▾</span>
+            </button>
+
+            {openDropdown === 'studio' && (
+              <div className="nav-dropdown-menu">
+                <Link href="/ueber-carmen" onClick={closeAll} className="dropdown-link">
+                  → Über Carmen &amp; Philosophie
+                </Link>
+                <Link href="/galerie" onClick={closeAll} className="dropdown-link">
+                  ✦ Einblicke &amp; Galerie
+                </Link>
+              </div>
+            )}
+          </div>
 
           <Link
             href="/partner-im-haus"
@@ -174,21 +199,34 @@ export default function Navbar() {
               </Link>
               <div className="mobile-sublinks">
                 <Link href="/angebote?anbieter=carmen" onClick={closeAll}>
-                  • Von Carmen Sinkovicz
+                  - Von Carmen Sinkovicz
                 </Link>
                 <Link href="/angebote?anbieter=partner" onClick={closeAll}>
-                  • Partner-Angebote im Haus
+                  - Partner-Angebote im Haus
                 </Link>
               </div>
             </div>
 
-            <Link
-              href="/ueber-carmen"
-              className={`mobile-link ${isActive('/ueber-carmen') ? 'active' : ''}`}
-              onClick={closeAll}
-            >
-              Über Carmen &amp; Studio
-            </Link>
+            <div className="mobile-group">
+              <Link
+                href="/ueber-carmen"
+                className={`mobile-link ${
+                  isActive('/ueber-carmen') || isActive('/galerie') ? 'active' : ''
+                }`}
+                onClick={closeAll}
+              >
+                Über Carmen &amp; Studio
+              </Link>
+              <div className="mobile-sublinks">
+                <Link href="/ueber-carmen" onClick={closeAll}>
+                  - Über Carmen &amp; Philosophie
+                </Link>
+                <Link href="/galerie" onClick={closeAll}>
+                  - Einblicke &amp; Galerie
+                </Link>
+              </div>
+            </div>
+
             <Link
               href="/partner-im-haus"
               className={`mobile-link ${isActive('/partner-im-haus') ? 'active' : ''}`}
