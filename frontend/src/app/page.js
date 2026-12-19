@@ -317,7 +317,7 @@ export default async function HomePage() {
                   {partnerServices.length > 0 ? ` (${partnerServices.length} Angebote)` : ''}.
                 </p>
                 <div className="home-path-footer">
-                  <Link href="/angebote" className="home-path-btn btn-partner">
+                  <Link href="/angebote?anbieter=partner" className="home-path-btn btn-partner">
                     Alle Partner &amp; Kurse ansehen →
                   </Link>
                   <Link href="/partner-im-haus" className="home-path-sublink">
