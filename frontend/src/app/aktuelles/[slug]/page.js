@@ -1,6 +1,6 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
-import BackButton from '@/components/BackButton';
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export const revalidate = 60;
@@ -27,6 +27,17 @@ async function getNewsPost(slug) {
     console.error('Fehler beim Laden des News-Beitrags:', e);
     return null;
   }
+}
+
+function formatDate(dateString) {
+  if (!dateString) return null;
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('de-DE', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 // Metadaten für den spezifischen News-Beitrag generieren
@@ -58,50 +69,122 @@ export default async function NewsDetailPage({ params }) {
   }
 
   const d = post.attributes || post;
+  const formattedDate = formatDate(d.PublishedDate);
+  
+  // Mehrere Ansprechpartner aus Strapi auslesen (unterstützt v4 & v5)
+  const rawTeams = Array.isArray(d.teams) ? d.teams : d.teams?.data || [];
+  const contactPersons = rawTeams.map((t) => t.attributes || t);
+  const isPartnerOnly =
+    contactPersons.length > 0 && !contactPersons.some((p) => p.is_owner === true);
 
   return (
-    <main style={{ paddingTop: '60px' }}>
-      <div className="container">
-        {/* Zurück-Button */}
-        <div className="back-button-wrapper" style={{ marginBottom: '40px' }}>
-          <BackButton fallbackHref={`/aktuelles#${d.News_slug}`} label="Zurück" />
+    <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
+      <div className="container-wide">
+        {/* Zurück-Navigation */}
+        <div style={{ marginBottom: '24px' }}>
+          <Link href={`/aktuelles#${d.News_slug}`} className="service-back-link">
+            ← Zurück zu Aktuelles
+          </Link>
         </div>
 
-        <section className="service-section-container">
-          <h1 className="full-width-title">{d.Title}</h1>
-
-          <div className="service-content-split">
-            {/* Bild-Bereich */}
-            {d.FeaturedImage?.url && (
-              <div className="service-image">
-                <Image
-                  src={`${STRAPI_URL}${d.FeaturedImage.url}`}
-                  alt={d.Title || 'News Bild'}
-                  width={800}
-                  height={600}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '15px' }}
-                  unoptimized
-                />
+        {/* Artikel-Karte mit optimaler Lesebreite */}
+        <article
+          className="gallery-section-card"
+          style={{
+            borderTop: `4px solid ${isPartnerOnly ? 'var(--brand-flow-dark)' : 'var(--primary-color)'}`,
+            maxWidth: '880px',
+          }}
+        >
+          <header style={{ marginBottom: '24px' }}>
+            {formattedDate && (
+              <div style={{ marginBottom: '12px' }}>
+                <time dateTime={d.PublishedDate} className={`news-date-badge ${isPartnerOnly ? 'is-partner' : ''}`}>
+                  {formattedDate}
+                </time>
               </div>
             )}
 
-            {/* Inhalts-Bereich */}
-            <div
-              className="service-text"
-              style={!d.FeaturedImage?.url ? { width: '100%', flex: '1' } : {}}
+            <h1
+              style={{
+                fontSize: 'clamp(1.85rem, 3.5vw, 2.5rem)',
+                color: 'var(--brand-ocean)',
+                margin: 0,
+                lineHeight: 1.2,
+                fontWeight: 700,
+              }}
             >
-              {d.PublishedDate && (
-                <p style={{ color: 'var(--accent-color)', fontWeight: 'bold', marginBottom: '10px' }}>
-                  <time dateTime={d.PublishedDate}>
-                    {new Date(d.PublishedDate).toLocaleDateString('de-DE')}
-                  </time>
-                </p>
-              )}
+              {d.Title}
+            </h1>
+          </header>
 
-              <CustomBlocksRenderer content={d.Content} />
+          {d.FeaturedImage?.url && (
+            <div className="service-detail-media">
+              <Image
+                src={`${STRAPI_URL}${d.FeaturedImage.url}`}
+                alt={d.Title || 'News Bild'}
+                width={900}
+                height={560}
+                className="service-detail-img"
+                unoptimized
+              />
             </div>
+          )}
+
+          <div className="news-article-prose">
+            <CustomBlocksRenderer content={d.Content} />
           </div>
-        </section>
+
+          {/* Fußzeile mit dynamischen CTAs für alle ausgewählten Ansprechpartner */}
+          <footer
+            className="news-article-footer"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '16px',
+              marginTop: '32px',
+            }}
+          >
+            <Link href="/aktuelles" className="service-back-link">
+              ← Alle Beiträge ansehen
+            </Link>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+              {contactPersons.length === 0 ? (
+                <Link href="/kontakt" className="service-cta-primary">
+                  Kontakt mit Carmen Sinkovicz aufnehmen →
+                </Link>
+              ) : (
+                contactPersons.map((person, index) => {
+                  const isPartner = person.is_owner !== true;
+                  const href =
+                    isPartner && person.Team_Slug
+                      ? `/partner-im-haus/${person.Team_Slug}`
+                      : '/kontakt';
+                  const label = isPartner
+                    ? `Kontakt: ${person.Team_Name}`
+                    : `Kontakt: ${person.Team_Name || 'Carmen'}`;
+
+                  return (
+                    <Link
+                      key={person.documentId || person.id || index}
+                      href={href}
+                      className="service-cta-primary"
+                      style={
+                        isPartner
+                          ? { backgroundColor: 'var(--brand-flow-dark)' }
+                          : undefined
+                      }
+                    >
+                      {label} →
+                    </Link>
+                  );
+                })
+              )}
+            </div>
+          </footer>
+        </article>
       </div>
     </main>
   );

@@ -33,98 +33,172 @@ async function getNews() {
     }
 
     const json = await res.json();
-    return json.data || [];
+    return Array.isArray(json.data) ? json.data : [];
   } catch (e) {
     console.error('Fehler beim Laden der Beiträge:', e);
     return [];
   }
 }
 
+function formatDate(dateString) {
+  if (!dateString) return null;
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('de-DE', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
 export default async function AktuellesPage() {
   const newsPosts = await getNews();
 
   return (
-    <main style={{ paddingTop: '60px' }}>
-      <div className="container">
-        <header style={{ padding: '60px 0', textAlign: 'center' }}>
-          <h1 style={{ fontSize: '3.5rem', color: 'var(--primary-color)' }}>
+    <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
+      <div className="container-wide">
+        <header style={{ marginBottom: '32px' }}>
+          <h1
+            style={{
+              fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+              color: 'var(--brand-ocean)',
+              margin: '0 0 10px 0',
+              fontWeight: 700,
+            }}
+          >
             Aktuelles
           </h1>
-          <div
+          <p
             style={{
-              width: '60px',
-              height: '4px',
-              backgroundColor: 'var(--accent-color)',
-              margin: '20px auto',
-              borderRadius: '2px',
+              color: 'var(--text-muted)',
+              fontSize: '1.05rem',
+              margin: 0,
+              maxWidth: '720px',
             }}
-          ></div>
+          >
+            Neuigkeiten, Workshops, neue Kursstarts und aktuelle Hinweise aus der bodybalance
+            Norderstedt.
+          </p>
         </header>
 
         {newsPosts.length === 0 ? (
-          <p style={{ textAlign: 'center', opacity: 0.7, padding: '40px 0' }}>
+          <p className="offers-empty-note" style={{ textAlign: 'center', padding: '40px 0' }}>
             Momentan gibt es keine neuen Beiträge.
           </p>
         ) : (
-          newsPosts.map((post) => {
-            const d = post.attributes || post;
+          <div className="news-list-stack" style={{ maxWidth: '880px' }}>
+            {newsPosts.map((post) => {
+              const d = post.attributes || post;
+              const formattedDate = formatDate(d.PublishedDate);
 
-            return (
-              <section
-                key={post.documentId || post.id}
-                id={d.News_slug}
-                className="service-section-container"
-                style={{ marginBottom: '40px', scrollMarginTop: '120px' }}
-              >
-                <h2 className="full-width-title">
-                  <Link
-                    href={`/aktuelles/${d.News_slug}`}
-                    style={{ color: 'inherit', textDecoration: 'none' }}
-                  >
-                    {d.Title}
-                  </Link>
-                </h2>
+              const rawTeams = Array.isArray(d.teams) ? d.teams : d.teams?.data || [];
+              const contactPersons = rawTeams.map((t) => t.attributes || t);
+              const isPartnerOnly =
+                contactPersons.length > 0 && !contactPersons.some((p) => p.is_owner === true);
 
-                <div className="service-content-split">
+              return (
+                <article
+                  key={post.documentId || post.id}
+                  id={d.News_slug}
+                  className="gallery-section-card"
+                  style={{
+                    scrollMarginTop: '110px',
+                    borderTop: `4px solid ${
+                      isPartnerOnly ? 'var(--brand-flow-dark)' : 'var(--primary-color)'
+                    }`,
+                  }}
+                >
+                  <header style={{ marginBottom: '24px' }}>
+                    {formattedDate && (
+                      <div style={{ marginBottom: '12px' }}>
+                        <time
+                          dateTime={d.PublishedDate}
+                          className={`news-date-badge ${isPartnerOnly ? 'is-partner' : ''}`}
+                        >
+                          {formattedDate}
+                        </time>
+                      </div>
+                    )}
+
+                    <h2 className="news-article-title" style={{ margin: 0 }}>
+                      <Link href={`/aktuelles/${d.News_slug}`}>{d.Title}</Link>
+                    </h2>
+                  </header>
+
                   {d.FeaturedImage?.url && (
-                    <div
-                      className="service-image"
-                      style={{ minHeight: '300px', backgroundColor: '#f9f9f9', borderRadius: '15px' }}
-                    >
+                    <div className="service-detail-media">
                       <Image
                         src={`${STRAPI_URL}${d.FeaturedImage.url}`}
                         alt={d.Title || 'News Bild'}
-                        width={800}
-                        height={600}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          borderRadius: '15px',
-                        }}
+                        width={900}
+                        height={560}
+                        className="service-detail-img"
                         unoptimized
                       />
                     </div>
                   )}
 
-                  <div
-                    className="service-text"
-                    style={!d.FeaturedImage?.url ? { width: '100%', flex: '1' } : {}}
-                  >
-                    {d.PublishedDate && (
-                      <p style={{ color: 'var(--accent-color)', fontWeight: 'bold', marginBottom: '10px' }}>
-                        <time dateTime={d.PublishedDate}>
-                          {new Date(d.PublishedDate).toLocaleDateString('de-DE')}
-                        </time>
-                      </p>
-                    )}
-
+                  <div className="news-article-prose">
                     <CustomBlocksRenderer content={d.Content} />
                   </div>
-                </div>
-              </section>
-            );
-          })
+
+                  <footer
+                    className="news-article-footer"
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '16px',
+                      marginTop: '28px',
+                    }}
+                  >
+                    {d.News_slug ? (
+                      <Link href={`/aktuelles/${d.News_slug}`} className="news-read-more">
+                        Einzelansicht öffnen →
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                      {contactPersons.length === 0 ? (
+                        <Link href="/kontakt" className="service-cta-primary">
+                          Fragen? Kontakt aufnehmen →
+                        </Link>
+                      ) : (
+                        contactPersons.map((person, index) => {
+                          const isPartner = person.is_owner !== true;
+                          const href =
+                            isPartner && person.Team_Slug
+                              ? `/partner-im-haus/${person.Team_Slug}`
+                              : '/kontakt';
+                          const label = isPartner
+                            ? `Kontakt: ${person.Team_Name}`
+                            : `Anfragen bei ${person.Team_Name || 'Carmen'}`;
+
+                          return (
+                            <Link
+                              key={person.documentId || person.id || index}
+                              href={href}
+                              className="service-cta-primary"
+                              style={
+                                isPartner
+                                  ? { backgroundColor: 'var(--brand-flow-dark)' }
+                                  : undefined
+                              }
+                            >
+                              {label} →
+                            </Link>
+                          );
+                        })
+                      )}
+                    </div>
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
         )}
       </div>
     </main>

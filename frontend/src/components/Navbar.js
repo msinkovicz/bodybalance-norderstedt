@@ -128,11 +128,11 @@ export default function Navbar() {
           </Link>
 
           <Link
-            href="/kontakt"
-            className={`nav-item ${isActive('/kontakt') ? 'active' : ''}`}
+            href="/aktuelles"
+            className={`nav-item ${isActive('/aktuelles') ? 'active' : ''}`}
             onClick={closeAll}
           >
-            Kontakt
+            Aktuelles
           </Link>
 
           <Link href="/kontakt" className="nav-cta-btn" onClick={closeAll}>
@@ -204,11 +204,11 @@ export default function Navbar() {
               Kursplan
             </Link>
             <Link
-              href="/kontakt"
-              className={`mobile-link ${isActive('/kontakt') ? 'active' : ''}`}
+              href="/aktuelles"
+              className={`mobile-link ${isActive('/aktuelles') ? 'active' : ''}`}
               onClick={closeAll}
             >
-              Kontakt
+              Aktuelles
             </Link>
 
             <Link href="/kontakt" className="mobile-cta-btn" onClick={closeAll}>

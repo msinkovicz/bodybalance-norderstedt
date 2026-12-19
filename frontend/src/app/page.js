@@ -174,9 +174,9 @@ export default async function HomePage() {
   // Einzelner News-Beitrag für die adaptive Highlight-Karte
   const singleNews = news.length === 1 ? news[0].attributes || news[0] : null;
   const singleNewsImg = singleNews
-    ? getMediaUrl(singleNews.Image || singleNews.News_Picture || singleNews.Cover)
+    ? getMediaUrl(singleNews.FeaturedImage || singleNews.Image)
     : null;
-  const singleNewsSlug = singleNews?.Slug || singleNews?.News_Slug;
+  const singleNewsSlug = singleNews?.News_slug || singleNews?.Slug;
 
   return (
     <main>
@@ -359,7 +359,7 @@ export default async function HomePage() {
 
               <div className="home-news-highlight-body">
                 <div className="home-news-meta">
-                  {formatDate(singleNews.Date || singleNews.publishedAt) && (
+                  {formatDate(singleNews.PublishedDate || singleNews.publishedAt) && (
                     <span>{formatDate(singleNews.Date || singleNews.publishedAt)}</span>
                   )}
                 </div>

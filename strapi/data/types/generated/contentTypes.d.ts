@@ -658,6 +658,7 @@ export interface ApiNewNew extends Struct.CollectionTypeSchema {
     PublishedDate: Schema.Attribute.Date;
     Seo: Schema.Attribute.Component<'seo.seo', true>;
     SortIndex: Schema.Attribute.Integer;
+    teams: Schema.Attribute.Relation<'oneToMany', 'api::team.team'>;
     Title: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
