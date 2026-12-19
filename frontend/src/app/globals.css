@@ -937,12 +937,25 @@ background-color: var(--accent-color);
 }
 
 .partner-cat-pill {
-  display: inline-block;
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 4px 10px;
+  line-height: 1.2;
+  padding: 5px 12px;
   border-radius: 9999px;
   margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.partner-cat-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
 }
 
 .partner-service-card h3 {
