@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import WeeklySchedule from '@/components/WeeklySchedule';
 import PartnerDisclaimer from '@/components/PartnerDisclaimer';
 
@@ -95,7 +96,9 @@ export default async function KursplanPage() {
             Aktuell sind keine Kurse eingetragen.
           </p>
         ) : (
-          <WeeklySchedule entries={scheduleEntries} />
+          <Suspense fallback={<p style={{ textAlign: 'center', padding: '40px 0' }}>Kursplan wird geladen …</p>}>
+           <WeeklySchedule entries={scheduleEntries} />
+          </Suspense>
         )}
       </div>
     </main>

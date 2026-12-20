@@ -530,6 +530,10 @@ export interface ApiGalleryGallery extends Struct.CollectionTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    Video_Poster: Schema.Attribute.Media<
+      'images' | 'files' | 'videos' | 'audios'
+    >;
+    YouTube_URL: Schema.Attribute.String;
   };
 }
 
@@ -577,7 +581,8 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     hero_image: Schema.Attribute.Media<
-      'images' | 'files' | 'videos' | 'audios'
+      'images' | 'files' | 'videos' | 'audios',
+      true
     >;
     hero_subtitle: Schema.Attribute.String;
     hero_title: Schema.Attribute.String;

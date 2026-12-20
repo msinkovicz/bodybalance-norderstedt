@@ -39,6 +39,24 @@ async function getService(slug) {
   }
 }
 
+async function hasScheduleEntries(slug) {
+  const query = new URLSearchParams({
+    'filters[Service][Service_Slug][$eq]': slug,
+    'pagination[pageSize]': '1',
+  }).toString();
+
+  try {
+    const res = await fetch(`${STRAPI_URL}/api/schedule-entries?${query}`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return false;
+    const json = await res.json();
+    return Array.isArray(json.data) && json.data.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const service = await getService(slug);
@@ -60,7 +78,10 @@ export async function generateMetadata({ params }) {
 
 export default async function ServiceLandingPage({ params }) {
   const { slug } = await params;
-  const service = await getService(slug);
+  const [service, hasSchedule] = await Promise.all([
+    getService(slug),
+    hasScheduleEntries(slug),
+  ]);
 
   if (!service) {
     notFound();
@@ -207,11 +228,19 @@ export default async function ServiceLandingPage({ params }) {
 
               {/* Call-to-Action Buttons */}
               <div className="service-info-actions">
-                <Link href="/kursplan" className="service-cta-primary">
-                  Termine im Kursplan ansehen
-                </Link>
+                {hasSchedule && (
+                  <Link
+                    href={`/kursplan?kurs=${service.Service_Slug}`}
+                    className="service-cta-primary"
+                  >
+                    Termine im Kursplan ansehen
+                  </Link>
+                )}
                 {isCarmenOffer && (
-                  <Link href="/kontakt" className="service-cta-secondary">
+                  <Link
+                    href="/kontakt"
+                    className={hasSchedule ? 'service-cta-secondary' : 'service-cta-primary'}
+                  >
                     {service.Service_CTA_Label || 'Direkt bei Carmen anfragen'}
                   </Link>
                 )}

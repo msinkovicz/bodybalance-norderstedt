@@ -42,7 +42,7 @@
 /* --- BASIS-SETUP --- */
 html, body {
   max-width: 100%;
-  overflow-x: hidden; /* Verhindert seitliches Scrollen auf allen Ebenen */
+  overflow-x: clip; /* Verhindert seitliches Scrollen, ohne position: sticky zu blockieren */
 }
 
 html {
@@ -464,6 +464,38 @@ display: flex;
   text-decoration: underline;
 }
 
+.schedule-active-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background-color: #f0f6fc;
+  border: 1px solid #cfe0f5;
+  color: var(--brand-ocean, #0e3560);
+  font-size: 0.95rem;
+}
+
+.schedule-reset-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #0e3560;
+  background: #ffffff;
+  color: #0e3560;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.schedule-reset-btn:hover {
+  background: #0e3560;
+  color: #ffffff;
+}
+
 /* --- INSTRUCTOR BOX (UNTER TEXT) --- */
 .instructor-list {
   clear: both;
@@ -480,7 +512,7 @@ display: flex;
   border-radius: 4px;
   font-size: 0.75rem;
   color: var(--primary-color);
-  margin-bottom: 8px
+  margin-bottom: 8px;
 }
 
 /* --- MOBILE OPTIMIERUNG --- */
@@ -664,7 +696,7 @@ position: fixed;
 .back-to-top:hover {
 background-color: var(--accent-color);
   transform: scale(1.15) translateY(-5px);
-  box-shadow: 0 15px 30px rgba(255, 142, 114, 0.4);
+  box-shadow: 0 15px 30px rgba(14, 53, 96, 0.4);
 }
 
 /* Styling für den Zurück-Button auf Landingpages */
@@ -972,10 +1004,6 @@ background-color: var(--accent-color);
   color: var(--text-muted);
   margin: 0 0 16px 0;
   line-height: 1.5;
-  display: -webkit-box;
-  /* -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden; */
 }
 
 .partner-service-footer {
@@ -1086,12 +1114,6 @@ background-color: var(--accent-color);
   gap: 16px;
   box-shadow: 0 4px 16px rgba(14, 53, 96, 0.06);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.partner-profile-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--brand-flow-light);
-  box-shadow: 0 12px 28px rgba(14, 53, 96, 0.12);
 }
 
 .partner-profile-photo {
@@ -2296,8 +2318,7 @@ background-color: var(--accent-color);
 }
 
 .news-article-media {
-  padding: 28px 0 28px 28px;
-  align-self: start;
+  padding: 22px 0 22px 22px;
 }
 
 .news-article-img {
@@ -2553,5 +2574,290 @@ background-color: var(--accent-color);
 
   .contact-card {
     padding: 22px;
+  }
+}
+
+/* ==========================================================================
+   STRETCHED-LINK-PATTERN FÜR ANGEBOTS- & PARTNERKARTEN
+   ========================================================================== */
+
+/* 1. Alle Karten als Bezugspunkt (Anker) definieren */
+.carmen-card,
+.partner-service-card,
+.partner-profile-card {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* 2. Innere Container auf static setzen, damit sich der Link
+      wirklich über die gesamte Karte (inkl. Foto) ausdehnt */
+.carmen-card-body,
+.partner-service-footer,
+.partner-profile-content,
+.partner-card-actions {
+  position: static;
+}
+
+/* 3. Die unsichtbare Klickfläche über die gesamte Karte spannen */
+.carmen-card .carmen-card-btn::after,
+.partner-service-card .partner-detail-link::after,
+.partner-profile-card .partner-profile-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* 4. Dezentes Hover-Feedback für Desktop-Nutzer */
+.carmen-card:hover,
+.partner-service-card:hover,
+.partner-profile-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(17, 77, 137, 0.1);
+}
+
+/* 5. Tastatur-Fokus (Barrierefreiheit) auf die ganze Karte legen */
+.carmen-card:has(.carmen-card-btn:focus-visible),
+.partner-service-card:has(.partner-detail-link:focus-visible),
+.partner-profile-card:has(.partner-profile-btn:focus-visible) {
+  outline: 2px solid #114D89;
+  outline-offset: 2px;
+}
+
+.carmen-card-btn:focus-visible,
+.partner-detail-link:focus-visible,
+.partner-profile-btn:focus-visible {
+  outline: none;
+}
+
+/* ==========================================================================
+   HERO CROSSFADE SLIDER (STARTSEITE)
+   ========================================================================== */
+.hero-slider {
+  position: relative;
+}
+
+.hero-slider-track {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3; /* Entspricht deinem bisherigen 640x480-Verhältnis */
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.hero-slider-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease-in-out;
+  pointer-events: none;
+}
+
+.hero-slider-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hero-slider-slide .home-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Navigationspunkte unten mittig */
+.hero-slider-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+.hero-slider-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.hero-slider-dot.is-active {
+  width: 22px;
+  background: #ffffff;
+}
+
+/* ==========================================================================
+   DSGVO 2-KLICK YOUTUBE EMBED
+   ========================================================================== */
+.yt-embed-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #0e3560; /* Fallback, falls kein Poster-Bild hinterlegt ist */
+}
+
+.yt-embed-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.yt-embed-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.yt-embed-poster {
+  object-fit: cover;
+  filter: brightness(0.65);
+}
+
+.yt-embed-overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: #ffffff;
+  background: rgba(14, 53, 96, 0.35);
+}
+
+.yt-embed-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: rgba(110, 29, 139, 0.92);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.yt-embed-play-btn:hover {
+  transform: translateY(-1px);
+  background: #6e1d8b;
+}
+
+.yt-embed-title {
+  margin: 0 0 6px 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.yt-embed-privacy {
+  margin: 0;
+  max-width: 540px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.92;
+}
+
+
+/* --- DETAIL-LAYOUT (PARTNER-DETAIL & ÜBER CARMEN) --- */
+.profile-detail-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.profile-detail-photo {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 20px;
+  background-color: var(--surface-color);
+}
+
+.profile-contact-card {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.profile-contact-card h3 {
+  color: var(--brand-ocean);
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+}
+
+.profile-contact-hint {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin: 0 0 14px 0;
+}
+
+.profile-contact-card .contact-item {
+  font-size: 0.92rem;
+  margin-bottom: 8px;
+}
+
+.profile-contact-card a {
+  color: var(--brand-ocean);
+  font-weight: 500;
+}
+
+.profile-detail-name {
+  font-size: clamp(2rem, 3.5vw, 2.6rem);
+  color: var(--brand-ocean);
+  margin: 0 0 6px 0;
+}
+
+.profile-detail-role {
+  font-size: 1.05rem;
+  color: var(--brand-flow-light);
+  font-weight: 600;
+  margin: 0 0 20px 0;
+}
+
+.studio-rental-box {
+  margin-top: 40px;
+  padding: 24px 28px;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.studio-rental-box h2 {
+  color: var(--brand-ocean);
+  font-size: 1.3rem;
+  margin: 0 0 8px 0;
+}
+.service-detail-sidebar
+.studio-rental-box p {
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .profile-detail-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 }

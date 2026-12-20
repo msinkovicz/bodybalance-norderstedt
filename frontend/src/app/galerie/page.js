@@ -1,5 +1,6 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
 import GalleryLightbox from '@/components/GalleryLightbox';
+import YouTubeEmbed from '@/components/YouTubeEmbed';
 import Link from 'next/link';
 
 export const revalidate = 60;
@@ -34,6 +35,25 @@ async function getGalleries() {
     console.error('Fehler beim Laden der Galerien:', e);
     return [];
   }
+}
+
+// Hilfsfunktion: Strapi-Bild-URL sicher auslesen (für optionales Video-Vorschaubild)
+function getMediaUrl(media) {
+  const url = media?.url || media?.data?.attributes?.url || media?.data?.url;
+  if (!url) return null;
+  return url.startsWith('http') ? url : `${STRAPI_URL}${url}`;
+}
+
+// Hilfsfunktion: Lesbares Label für Fotos & Video (z. B. "5 Fotos · Video" oder "Video")
+function getMediaCountLabel(imageCount, hasVideo) {
+  const parts = [];
+  if (imageCount > 0) {
+    parts.push(`${imageCount} ${imageCount === 1 ? 'Foto' : 'Fotos'}`);
+  }
+  if (hasVideo) {
+    parts.push('Video');
+  }
+  return parts.join(' · ');
 }
 
 export default async function GaleriePage() {
@@ -72,6 +92,9 @@ export default async function GaleriePage() {
             {galleries.map((item) => {
               const d = item.attributes || item;
               const images = Array.isArray(d.Images) ? d.Images : d.Images?.data || [];
+              const hasVideo = Boolean(d.YouTube_URL);
+              const countLabel = getMediaCountLabel(images.length, hasVideo);
+
               return (
                 <a
                   key={item.documentId || item.id}
@@ -79,7 +102,7 @@ export default async function GaleriePage() {
                   className="filter-pill"
                   style={{ textDecoration: 'none' }}
                 >
-                  {d.Title} ({images.length})
+                  {d.Title} {countLabel ? `(${countLabel})` : ''}
                 </a>
               );
             })}
@@ -95,6 +118,9 @@ export default async function GaleriePage() {
             {galleries.map((item) => {
               const d = item.attributes || item;
               const images = Array.isArray(d.Images) ? d.Images : d.Images?.data || [];
+              const hasVideo = Boolean(d.YouTube_URL);
+              const countLabel = getMediaCountLabel(images.length, hasVideo);
+              const videoPoster = getMediaUrl(d.Video_Poster);
 
               return (
                 <section
@@ -107,10 +133,8 @@ export default async function GaleriePage() {
                       <h2 className="gallery-section-title">
                         <Link href={`/galerie/${d.Slug}`}>{d.Title}</Link>
                       </h2>
-                      {images.length > 0 && (
-                        <span className="gallery-count-badge">
-                          {images.length} {images.length === 1 ? 'Foto' : 'Fotos'}
-                        </span>
+                      {countLabel && (
+                        <span className="gallery-count-badge">{countLabel}</span>
                       )}
                     </div>
 
@@ -122,6 +146,17 @@ export default async function GaleriePage() {
                   {d.Description && (
                     <div className="gallery-section-desc">
                       <CustomBlocksRenderer content={d.Description} />
+                    </div>
+                  )}
+
+                  {/* DSGVO-konformer YouTube-Player (falls YouTube_URL in Strapi gepflegt ist) */}
+                  {hasVideo && (
+                    <div style={{ marginBottom: images.length > 0 ? '24px' : '0' }}>
+                      <YouTubeEmbed
+                        url={d.YouTube_URL}
+                        title={d.Title}
+                        posterUrl={videoPoster}
+                      />
                     </div>
                   )}
 

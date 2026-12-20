@@ -1,5 +1,6 @@
 import CustomBlocksRenderer from '@/components/CustomBlocksRenderer';
 import GalleryLightbox from '@/components/GalleryLightbox';
+import YouTubeEmbed from '@/components/YouTubeEmbed';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -27,6 +28,25 @@ async function getGallery(slug) {
     console.error('Fehler beim Laden der Galerie:', e);
     return null;
   }
+}
+
+// Hilfsfunktion: Strapi-Bild-URL sicher auslesen (für optionales Video-Vorschaubild)
+function getMediaUrl(media) {
+  const url = media?.url || media?.data?.attributes?.url || media?.data?.url;
+  if (!url) return null;
+  return url.startsWith('http') ? url : `${STRAPI_URL}${url}`;
+}
+
+// Hilfsfunktion: Lesbares Label für Fotos & Video (z. B. "5 Fotos · Video" oder "Video")
+function getMediaCountLabel(imageCount, hasVideo) {
+  const parts = [];
+  if (imageCount > 0) {
+    parts.push(`${imageCount} ${imageCount === 1 ? 'Foto' : 'Fotos'}`);
+  }
+  if (hasVideo) {
+    parts.push('Video');
+  }
+  return parts.join(' · ');
 }
 
 export async function generateMetadata({ params }) {
@@ -58,6 +78,9 @@ export default async function GalerieDetailPage({ params }) {
 
   const d = gallery.attributes || gallery;
   const images = Array.isArray(d.Images) ? d.Images : d.Images?.data || [];
+  const hasVideo = Boolean(d.YouTube_URL);
+  const countLabel = getMediaCountLabel(images.length, hasVideo);
+  const videoPoster = getMediaUrl(d.Video_Poster);
 
   return (
     <main style={{ paddingTop: '110px', paddingBottom: '80px' }}>
@@ -82,10 +105,8 @@ export default async function GalerieDetailPage({ params }) {
             >
               {d.Title}
             </h1>
-            {images.length > 0 && (
-              <span className="gallery-count-badge">
-                {images.length} {images.length === 1 ? 'Foto' : 'Fotos'}
-              </span>
+            {countLabel && (
+              <span className="gallery-count-badge">{countLabel}</span>
             )}
           </div>
         </header>
@@ -98,11 +119,19 @@ export default async function GalerieDetailPage({ params }) {
             </div>
           )}
 
-          {images.length === 0 ? (
-            <p className="offers-empty-note" style={{ textAlign: 'center', padding: '24px 0' }}>
-              In dieser Galerie sind aktuell noch keine Bilder hinterlegt.
-            </p>
-          ) : (
+          {/* DSGVO-konformer YouTube-Player */}
+          {hasVideo && (
+            <div style={{ marginBottom: images.length > 0 ? '24px' : '0' }}>
+              <YouTubeEmbed
+                url={d.YouTube_URL}
+                title={d.Title}
+                posterUrl={videoPoster}
+              />
+            </div>
+          )}
+
+          {/* Fotogalerie oder Leer-Hinweis (nur wenn weder Video noch Bilder vorhanden sind) */}
+          {images.length > 0 ? (
             <div className="gallery-lightbox-wrapper">
               <GalleryLightbox
                 images={images}
@@ -111,7 +140,11 @@ export default async function GalerieDetailPage({ params }) {
                 rowHeight={240}
               />
             </div>
-          )}
+          ) : !hasVideo ? (
+            <p className="offers-empty-note" style={{ textAlign: 'center', padding: '24px 0' }}>
+              In dieser Galerie sind aktuell noch keine Inhalte hinterlegt.
+            </p>
+          ) : null}
         </section>
       </div>
     </main>

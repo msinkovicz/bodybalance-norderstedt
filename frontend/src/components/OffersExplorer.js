@@ -203,7 +203,7 @@ export default function OffersExplorer({ services = [], categories = [], strapiU
                       href={`/angebote/${service.Service_Slug}`}
                       className="partner-detail-link"
                     >
-                      Details →
+                      Zum Angebot →
                     </Link>
                   </div>
                 </article>

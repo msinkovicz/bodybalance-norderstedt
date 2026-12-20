@@ -38,6 +38,19 @@
       "type": "component",
       "component": "seo.seo",
       "repeatable": true
+    },
+    "YouTube_URL": {
+      "type": "string"
+    },
+    "Video_Poster": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
     }
   }
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 
 function isValidGoogleMapsUrl(url) {
   if (!url || typeof url !== 'string') return false;
@@ -17,6 +16,7 @@ function isValidGoogleMapsUrl(url) {
   }
 }
 
+// Wir nehmen die URL jetzt als Prop von der Kontakt-Seite entgegen
 export default function TwoClickMap({ googleMapsUrl }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -24,14 +24,14 @@ export default function TwoClickMap({ googleMapsUrl }) {
   if (!isValidGoogleMapsUrl(googleMapsUrl)) return null;
 
   if (isLoaded) {
-    // Erst nach aktivem Klick wird das iFrame geladen
+    // Wenn aktiviert, laden wir das echte iFrame mit dem Link aus Strapi
     return (
       <div className="map-container active">
         <iframe
           src={googleMapsUrl}
           width="100%"
           height="100%"
-          style={{ border: 0, filter: 'grayscale(0.3) sepia(0.1)' }}
+          style={{ border: 0, filter: 'grayscale(0.3) sepia(0.1)' }} /* Dein Styling für die Karte übernommen */
           allowFullScreen
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
@@ -41,51 +41,22 @@ export default function TwoClickMap({ googleMapsUrl }) {
     );
   }
 
-  // DSGVO-konformer Platzhalter vor der Einwilligung
+  // Wenn nicht aktiviert, zeigen wir den DSGVO-Platzhalter
   return (
     <div className="map-container placeholder">
       <div className="map-privacy-content">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="42"
-          height="42"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--primary-color)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{ marginBottom: '12px' }}
-          aria-hidden="true"
-        >
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '15px' }}>
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
           <circle cx="12" cy="10" r="3"></circle>
         </svg>
-
-        <p style={{ margin: '0 0 10px 0', fontSize: '0.92rem', lineHeight: 1.55 }}>
-          Um deine Privatsphäre zu schützen, wird die Karte erst nach deiner Einwilligung geladen.
-          Mit einem Klick auf „Karte laden“ willigst du ein, dass eine Verbindung zu den Servern
-          von Google (Google Ireland Limited / Google LLC, USA) hergestellt wird und dabei
-          personenbezogene Daten (z. B. deine IP-Adresse) übertragen werden.
+        
+        <p>
+          Um Ihre Privatsphäre zu schützen, haben wir die automatische Verbindung zu Google Maps deaktiviert. 
+          Mit einem Klick auf die Karte wird eine Verbindung zu den Servern von Google hergestellt.
         </p>
-
-        <p style={{ margin: '0 0 18px 0', fontSize: '0.86rem' }}>
-          Weitere Informationen findest du in unserer{' '}
-          <Link
-            href="/datenschutz"
-            style={{ color: 'var(--primary-color)', textDecoration: 'underline' }}
-          >
-            Datenschutzerklärung
-          </Link>
-          .
-        </p>
-
-        <button
-          type="button"
-          className="cta-button"
-          onClick={() => setIsLoaded(true)}
-        >
-          Karte laden
+        
+        <button className="cta-button" onClick={() => setIsLoaded(true)} style={{ marginTop: '20px' }}>
+          Karte aktivieren
         </button>
       </div>
     </div>

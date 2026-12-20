@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import NewsSlider from '@/components/NewsSlider';
+import HeroSlider from '@/components/HeroSlider';
 
 export const revalidate = 60;
 
@@ -105,6 +106,28 @@ function getMediaUrl(media) {
   return url.startsWith('http') ? url : `${STRAPI_URL}${url}`;
 }
 
+// Hilfsfunktion: Strapi Single- oder Multiple-Media sicher als Array auslesen
+function getMediaList(media, fallbackAlt = 'bodybalance norderstedt') {
+  if (!media) return [];
+  const rawList = Array.isArray(media)
+    ? media
+    : Array.isArray(media.data)
+      ? media.data
+      : [media];
+
+  return rawList
+    .map((item) => {
+      const attrs = item?.attributes || item;
+      const url = getMediaUrl(attrs);
+      if (!url) return null;
+      return {
+        url,
+        alt: attrs?.alternativeText || fallbackAlt,
+      };
+    })
+    .filter(Boolean);
+}
+
 // Hilfsfunktion: Datum lesbar auf Deutsch formatieren
 function formatDate(dateString) {
   if (!dateString) return null;
@@ -155,6 +178,12 @@ export default async function HomePage() {
     );
   }
 
+  // Hero-Bilder erst aufbereiten, wenn sicher ist, dass "data" existiert
+  const heroImages = getMediaList(
+    data.hero_image,
+    data.hero_title || 'bodybalance norderstedt'
+  );
+
   // Angebote aufteilen für dynamische Zähler & Vorschaubilder
   const carmenServices = services.filter((s) => (s.attributes || s).is_carmen_offer === true);
   const partnerServices = services.filter((s) => (s.attributes || s).is_carmen_offer !== true);
@@ -198,20 +227,8 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
+          <HeroSlider images={heroImages} />
 
-          {data.hero_image?.url && (
-            <div className="home-hero-media">
-              <Image
-                src={`${STRAPI_URL}${data.hero_image.url}`}
-                alt={data.hero_title || 'bodybalance norderstedt'}
-                width={640}
-                height={480}
-                priority
-                className="home-hero-img"
-                unoptimized
-              />
-            </div>
-          )}
         </div>
       </section>
 

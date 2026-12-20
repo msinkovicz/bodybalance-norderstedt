@@ -19,7 +19,7 @@
     },
     "hero_image": {
       "type": "media",
-      "multiple": false,
+      "multiple": true,
       "allowedTypes": [
         "images",
         "files",
